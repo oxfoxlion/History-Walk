@@ -1,3 +1,4 @@
+import {MapTouchGesture,type ScreenPoint} from '../game/MapTouchGesture'
 import {ResponsivePanel,MobileHelp,useCompactLayout} from './MobileLayout'
 import {FreeStoryGuide} from './FreeStoryGuide'
 import {HistoricalPrompt,HistoricalDialogue} from './HistoricalDialogue'
@@ -65,23 +66,37 @@ const initialMapBridges=landscape.bridges.flatMap(b=>b.rings.map(ringPath)).join
   </div>
 })
 function MiniMap({pose,onTeleport,tour}:{pose:PlayerPose,onTeleport:(x:number,z:number)=>void,tour:TourState}){
-  const [zoom,setZoom]=useState(tour.active?4:1)
-  useEffect(()=>{if(tour.active)setZoom(4)},[tour.active])
-  const width=(maxX-minX)/zoom,height=(maxY-minY)/zoom
-  const vx=zoom===1?minX:Math.max(minX,Math.min(maxX-width,pose.x-width/2)),vz=zoom===1?-maxY:Math.max(-maxY,Math.min(-minY-height,pose.z-height/2))
-  const localView=[vx,vz,width,height].join(' ')
-  function zoomBy(d:number){setZoom(z=>Math.max(1,Math.min(8,z*d)))}
-  function clickMap(e:MouseEvent<SVGSVGElement>){
-    if(tour.active)return
-    const matrix=e.currentTarget.getScreenCTM()
-    if(!matrix)return
-    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse())
+  const [zoom,setZoom]=useState(tour.active?4:1),[focus,setFocus]=useState<{x:number;z:number}|null>(null)
+  const svg=useRef<SVGSVGElement>(null),latest=useRef({pose,tour,onTeleport})
+  latest.current={pose,tour,onTeleport}
+  useEffect(()=>{if(tour.active){setZoom(4);setFocus(null)}},[tour.active])
+  const clampView=(z:number,center:{x:number;z:number})=>{const w=(maxX-minX)/z,h=(maxY-minY)/z;return{zoom:z,w,h,x:Math.max(minX,Math.min(maxX-w,center.x-w/2)),z:Math.max(-maxY,Math.min(-minY-h,center.z-h/2))}}
+  const view=clampView(zoom,focus??pose),viewRef=useRef(view);viewRef.current=view
+  const {w:width,h:height,x:vx,z:vz}=view,localView=[vx,vz,width,height].join(' ')
+  function zoomBy(d:number){setFocus(null);setZoom(z=>Math.max(1,Math.min(8,z*d)))}
+  function tapMap(clientX:number,clientY:number){
+    if(latest.current.tour.active||!svg.current)return
+    const matrix=svg.current.getScreenCTM();if(!matrix)return
+    const p=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse())
     if(p.x<minX||p.x>maxX||p.y < -maxY||p.y > -minY)return
-    onTeleport(p.x,p.y)
+    latest.current.onTeleport(p.x,p.y)
   }
+  function clickMap(e:MouseEvent<SVGSVGElement>){tapMap(e.clientX,e.clientY)}
+  useEffect(()=>{
+    const e=svg.current;if(!e)return
+    const update=(previous:ScreenPoint,next:ScreenPoint,factor:number)=>{
+      const r=e.getBoundingClientRect(),v=viewRef.current,unit=Math.min(r.width/v.w,r.height/v.h);if(unit<=0)return
+      const cx=r.left+r.width/2,cy=r.top+r.height/2,anchor={x:v.x+v.w/2+(previous.x-cx)/unit,z:v.z+v.h/2+(previous.y-cy)/unit}
+      const z=Math.max(1,Math.min(8,v.zoom*factor)),w=(maxX-minX)/z,h=(maxY-minY)/z,newUnit=Math.min(r.width/w,r.height/h)
+      const center={x:anchor.x-(next.x-cx)/newUnit,z:anchor.z-(next.y-cy)/newUnit},nextView=clampView(z,center)
+      viewRef.current=nextView;setZoom(z);setFocus({x:nextView.x+w/2,z:nextView.z+h/2})
+    }
+    const gesture=new MapTouchGesture(e,{enabled:()=>true,pan:(dx,dy)=>{const r=e.getBoundingClientRect(),c={x:r.left+r.width/2,y:r.top+r.height/2};update(c,{x:c.x+dx,y:c.y+dy},1)},pinch:update,tap:tapMap})
+    return()=>gesture.dispose()
+  },[])
   return <div className="mini-map">
-    <div className="mini-map-heading"><span>小地圖</span><span className="minimap-tools"><button onClick={()=>zoomBy(.5)} aria-label="縮小小地圖" disabled={zoom===1}>−</button><button onClick={()=>setZoom(1)} title="顯示全區">全區</button><button onClick={()=>zoomBy(2)} aria-label="放大小地圖" disabled={zoom===8}>＋</button></span></div>
-    <svg viewBox={localView} onClick={clickMap} onWheel={e=>zoomBy(e.deltaY<0?2:.5)} className="mini-map-svg" role="img" aria-label={tour.active?"佛羅倫斯小地圖，導覽路線":"佛羅倫斯小地圖，點擊地圖中的位置進行快速傳送"}>
+    <div className="mini-map-heading"><span>小地圖</span><span className="minimap-tools"><button onClick={()=>zoomBy(.5)} aria-label="縮小小地圖" disabled={zoom===1}>−</button><button onClick={()=>{setFocus(null);setZoom(1)}} title="顯示全區">全區</button><button onClick={()=>zoomBy(2)} aria-label="放大小地圖" disabled={zoom===8}>＋</button></span></div>
+    <svg ref={svg} viewBox={localView} onClick={clickMap} onWheel={e=>zoomBy(e.deltaY<0?2:.5)} className="mini-map-svg pinch-map-svg" role="img" aria-label={tour.active?"佛羅倫斯小地圖，導覽路線":"佛羅倫斯小地圖，點擊地圖中的位置進行快速傳送"}>
       <rect x={minX} y={-maxY} width={maxX-minX} height={maxY-minY} fill="#efe4ce"/>
       {landscape.green?.map((p,i)=><path key={'park'+i} d={p.rings.map(ringPath).join(' ')} fill="#b6c994" fillRule="evenodd"/>)}
       <g fill='none' stroke='#f4e5c6' strokeLinecap='round' strokeLinejoin='round' pointerEvents='none'>{gardenData.paths.map((r,i)=><polyline key={'gardenpath'+i} points={r.points.map(([x,y])=>x+','+(-y)).join(' ')} strokeWidth={Math.max(r.widthM,1.5/zoom)}/>)}</g>
@@ -109,11 +124,26 @@ function InteriorMap({place,pose,onTeleport,allowTeleport,route,target}:{place:I
   const floor=place.floor,path=ringPath(floor),xs=floor.map(p=>p[0]),zs=floor.map(p=>-p[1])
   const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs)
   const pad=Math.max(1.5,Math.max(maxX-minX,maxZ-minZ)*.035),scale=Math.max(.5,Math.max(maxX-minX,maxZ-minZ)/100)
-  function clickMap(e:MouseEvent<SVGSVGElement>){
-    if(!allowTeleport)return
-    const matrix=e.currentTarget.getScreenCTM();if(!matrix)return
-    const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());onTeleport(p.x,p.y)
-  }
+  const bounds={x:minX-pad,z:minZ-pad,w:maxX-minX+pad*2,h:maxZ-minZ+pad*2}
+  const [zoom,setZoom]=useState(1),[focus,setFocus]=useState<{x:number;z:number}|null>(null),svg=useRef<SVGSVGElement>(null)
+  const latest=useRef({allowTeleport,onTeleport,bounds});latest.current={allowTeleport,onTeleport,bounds}
+  const fit=(z:number,center:{x:number;z:number},b=latest.current.bounds)=>{const w=b.w/z,h=b.h/z;return{zoom:z,x:Math.max(b.x,Math.min(b.x+b.w-w,center.x-w/2)),z:Math.max(b.z,Math.min(b.z+b.h-h,center.z-h/2)),w,h}}
+  const view=fit(zoom,focus??{x:bounds.x+bounds.w/2,z:bounds.z+bounds.h/2}),viewRef=useRef(view);viewRef.current=view
+  useEffect(()=>{setZoom(1);setFocus(null)},[place.id])
+  function tapMap(x:number,y:number){if(!latest.current.allowTeleport||!svg.current)return;const matrix=svg.current.getScreenCTM();if(!matrix)return;const p=new DOMPoint(x,y).matrixTransform(matrix.inverse());latest.current.onTeleport(p.x,p.y)}
+  function clickMap(e:MouseEvent<SVGSVGElement>){tapMap(e.clientX,e.clientY)}
+  useEffect(()=>{
+    const e=svg.current;if(!e)return
+    const update=(previous:ScreenPoint,next:ScreenPoint,factor:number)=>{
+      const r=e.getBoundingClientRect(),v=viewRef.current,b=latest.current.bounds,unit=Math.min(r.width/v.w,r.height/v.h);if(unit<=0)return
+      const cx=r.left+r.width/2,cy=r.top+r.height/2,anchor={x:v.x+v.w/2+(previous.x-cx)/unit,z:v.z+v.h/2+(previous.y-cy)/unit}
+      const z=Math.max(1,Math.min(8,v.zoom*factor)),w=b.w/z,h=b.h/z,newUnit=Math.min(r.width/w,r.height/h)
+      const nextView=fit(z,{x:anchor.x-(next.x-cx)/newUnit,z:anchor.z-(next.y-cy)/newUnit},b)
+      viewRef.current=nextView;setZoom(z);setFocus({x:nextView.x+w/2,z:nextView.z+h/2})
+    }
+    const gesture=new MapTouchGesture(e,{enabled:()=>true,pan:(dx,dy)=>{const r=e.getBoundingClientRect(),c={x:r.left+r.width/2,y:r.top+r.height/2};update(c,{x:c.x+dx,y:c.y+dy},1)},pinch:update,tap:tapMap})
+    return()=>gesture.dispose()
+  },[place.id,!!(place.tower&&pose.tower)])
   if(place.tower&&pose.tower){const t=pose.tower;return <div className="mini-map">
     <div className="mini-map-heading"><span>喬托鐘樓</span><span>{t.step} / 414 階</span></div>
     <div style={{padding:'6px 9px',fontSize:12}}>高度 {t.height.toFixed(1)} m · {t.rest===null?'攀爬中':t.rest===0?'入口':t.rest===4?'屋頂觀景台':'休息平台 '+t.rest}</div>
@@ -129,8 +159,8 @@ function InteriorMap({place,pose,onTeleport,allowTeleport,route,target}:{place:I
     <div style={{fontSize:11,padding:'0 8px 8px'}}>綠點為樓梯轉接處；面向東方上樓、南方下樓。WASD 行走、Q/E 轉向。</div>
   </div>}
   return <div className="mini-map">
-    <div className="mini-map-heading"><span>室內平面圖</span><span>{allowTeleport?'點擊傳送':'沿路參觀'}</span></div>
-    <svg viewBox={[minX-pad,minZ-pad,maxX-minX+pad*2,maxZ-minZ+pad*2].join(' ')} className="mini-map-svg" role="img" aria-label={place.name+'室內平面圖'} onClick={clickMap}>
+    <div className="mini-map-heading"><span>室內平面圖</span><span className="minimap-tools">{zoom>1&&<button type="button" onClick={()=>{setZoom(1);setFocus(null)}}>全圖</button>}{allowTeleport?'點擊傳送':'沿路參觀'}</span></div>
+    <svg ref={svg} viewBox={[view.x,view.z,view.w,view.h].join(' ')} className="mini-map-svg pinch-map-svg" role="img" aria-label={place.name+'室內平面圖'} onClick={clickMap}>
       <path d={path} fill="#e0ccb0" stroke="#907960" strokeWidth={scale*.55}/>
       {route.length>1&&<polyline points={route.map(p=>p.x+","+p.z).join(" ")} fill="none" stroke="#138c89" strokeWidth={scale*.75} strokeLinejoin="round" strokeLinecap="round"/>}
       {target&&<circle cx={target.x} cy={target.z} r={scale*3.5} fill="#35c4b633" stroke="#138c89" strokeWidth={scale*.65}/>}
@@ -138,7 +168,7 @@ function InteriorMap({place,pose,onTeleport,allowTeleport,route,target}:{place:I
       {(place.portals??[]).map(p=><g key={p.targetId}><circle cx={p.x} cy={p.z} r={scale*2.0} fill="#437b99" stroke="#fff9e7" strokeWidth={scale*.5}/><text x={p.x} y={p.z} fontSize={scale*2.2} textAnchor="middle" dominantBaseline="central" fill="white">↕</text><title>{p.name}</title></g>)}
       {place.highlights.map((o,i)=><g key={o.id}><circle cx={o.x} cy={o.z} r={scale*1.8} fill="#ba773d" stroke="#fff9e7" strokeWidth={scale*.5}/><text x={o.x} y={o.z} fontSize={scale*2.2} textAnchor="middle" dominantBaseline="central" fill="white">{i+1}</text></g>)}
       {[{x:place.exit[0],z:place.exit[1]},...(place.otherExit?[place.otherExit]:[])].map((p,i)=><rect key={i} x={p.x-scale} y={p.z-scale} width={scale*2} height={scale*2} fill="#287b79"/>)}
-      <MiniMapPlayer view={[minX-pad,minZ-pad,maxX-minX+pad*2,maxZ-minZ+pad*2]} pose={pose}/>
+      <MiniMapPlayer view={[view.x,view.z,view.w,view.h]} pose={pose}/>
     </svg>
     <MiniMapPositionLabel location={place.name}/>
   </div>

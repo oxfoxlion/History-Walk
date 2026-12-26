@@ -202,3 +202,15 @@
 @media(orientation:landscape) and (max-height:600px){.mobile-reading-header{padding-block:calc(5px + env(safe-area-inset-top,0px)) 5px}.mobile-reading-header h2{font-size:19px}.mobile-reading-body{padding-top:12px;font-size:15px}.mobile-reading-body p{font-size:15px}}
 .home-map-frozen{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
 .mobile-reading-modal{pointer-events:auto}
+
+/* Mobile names are opt-out, not dynamically collision-hidden. Keep pins
+   above overlapping text so touch targets remain reachable; the list is
+   also available for every landmark. Touch-action affects the map only. */
+.shell.mobile-ui .map-landmark-pin,.shell.mobile-ui .map-landmark-label{touch-action:none}
+.shell.mobile-ui .map-landmark-pin{z-index:2}
+.shell.mobile-ui .map-landmark-label{z-index:1;font-size:11px;line-height:18px}
+.shell.mobile-ui .mobile-landmark-list .mobile-map-names-toggle{position:sticky;top:0;z-index:2;background:#f0e0c6;border-radius:5px;border:1px solid #cfb894;margin-bottom:4px}
+.shell.mobile-ui .mobile-map-names-toggle[aria-checked=true]{box-shadow:inset 3px 0 #795843}
+/* Touch gestures are local to the outdoor minimap; scrollable drawers remain
+   scrollable outside its SVG. */
+.shell.mobile-ui .mini-map-svg.pinch-map-svg{touch-action:none}

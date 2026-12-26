@@ -1,3 +1,4 @@
+import {MapTouchGesture,type ScreenPoint} from './MapTouchGesture'
 import {TowerClimb,type TowerProgress} from './TowerClimb'
 import {nearCornerFactor,walkCameraNear,distanceToEdges} from './WalkCameraClearance'
 import * as THREE from 'three'
@@ -206,6 +207,7 @@ export class WalkWorld {
   private quality:Quality='eco'
   private yaw=0
   private pitch=0
+  private mapTouch:MapTouchGesture
   private pointer:number|null=null
   private pointerStarted=0
   private clickWalking=false
@@ -364,6 +366,7 @@ export class WalkWorld {
     window.addEventListener('blur',this.clearKeys)
     document.addEventListener('visibilitychange',this.onVisibility)
     const canvas=this.renderer.domElement
+    this.mapTouch=new MapTouchGesture(canvas,{enabled:()=>this.mode==='map'&&!this.disposed,pan:(dx,dy)=>this.panMap(dx,dy),pinch:(previous,next,factor)=>this.pinchMap(previous,next,factor),tap:(x,y)=>this.selectMapPoint(x,y)},host.parentElement??host)
     canvas.addEventListener('pointerdown',this.pointerDown)
     canvas.addEventListener('pointermove',this.pointerMove)
     canvas.addEventListener('pointerup',this.pointerUp)
@@ -731,7 +734,7 @@ export class WalkWorld {
     if(this.hiddenMemorials)this.hiddenMemorials.visible=mode==='walk'
     this.outdoorCrowd?.setVisible(mode!=='map'&&!this.insideScene);this.indoorCrowd?.setVisible(mode==='walk');this.outdoorHistoricCharacters?.setConversation(null);this.outdoorHistoricCharacters?.setVisible(mode==='walk'&&!this.insideScene)
     this.updateGroundStyle();this.renderer.domElement.classList.toggle('map-mode',mode==='map')
-    this.clearKeys();this.pointer=null;this.renderer.domElement.classList.remove('dragging');this.dirty=true;this.last=0
+    this.clearKeys();this.pointer=null;this.mapTouch.reset();this.renderer.domElement.classList.remove('dragging');this.dirty=true;this.last=0
     if(mode==='fly'&&old!=='fly'){const p=this.body.translation();this.flight.enter(p.x,p.z,this.yaw);this.reportFlight()}
     this.updateCamera();this.publishPose(true);this.refreshTiles(true)
   }
@@ -1004,6 +1007,23 @@ export class WalkWorld {
   setDirection(d:Direction,pressed:boolean){if(pressed&&this.historicalDialogueActive())return;if(pressed){if(this.sitting)this.standUp();this.cancelAutoRoute();this.keys.add(d)}else this.keys.delete(d)}
   reset(){this.cancelAutoRoute();this.resetAction();if(this.insideScene){const place=this.insidePlace??DUOMO;this.towerClimb=place.tower?new TowerClimb(place.tower):null;this.insidePos={x:place.spawn[0],z:place.spawn[1]};this.yaw=place.yaw;this.pitch=.08;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);return}if(this.body){this.body.setTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]},true);this.body.setNextKinematicTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]});this.world.step()}this.yaw=0;this.pitch=0;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);this.dirty=true}
   mapZoom(factor:number){this.zoom=THREE.MathUtils.clamp(this.zoom*factor,.6,8);this.resize()}
+  private pinchMap(previous:ScreenPoint,next:ScreenPoint,factor:number){
+    const rect=this.renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return
+    const ndc=(p:ScreenPoint)=>new THREE.Vector2((p.x-rect.left)/rect.width*2-1,1-(p.y-rect.top)/rect.height*2)
+    this.mapCamera.updateMatrixWorld(true);this.mapRaycaster.setFromCamera(ndc(previous),this.mapCamera)
+    const before=this.mapRaycaster.ray.intersectPlane(this.groundPlane,new THREE.Vector3())
+    if(!before)return
+    const ray=this.mapRaycaster.ray;if(Math.abs(ray.direction.y)>.01)for(let i=0;i<3;i++)ray.at((groundHeight(before.x,before.z)-ray.origin.y)/ray.direction.y,before)
+    const old=this.zoom;this.zoom=THREE.MathUtils.clamp(old*factor,.6,8)
+    // Orthographic fit scales linearly. Avoid resizing the WebGL framebuffer
+    // with every finger move; change the projection only.
+    const ratio=old/this.zoom,camera=this.mapCamera
+    camera.left*=ratio;camera.right*=ratio;camera.top*=ratio;camera.bottom*=ratio;camera.updateProjectionMatrix()
+    this.mapRaycaster.setFromCamera(ndc(next),camera)
+    const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-before.y),after=this.mapRaycaster.ray.intersectPlane(plane,new THREE.Vector3())
+    if(after){const bx=(city.bounds[2]-city.bounds[0])*.7,bz=(city.bounds[3]-city.bounds[1])*.7;camera.position.x=THREE.MathUtils.clamp(camera.position.x+before.x-after.x,MAP_BASE_X-bx,MAP_BASE_X+bx);camera.position.z=THREE.MathUtils.clamp(camera.position.z+before.z-after.z,MAP_BASE_Z-bz,MAP_BASE_Z+bz)}
+    camera.updateMatrixWorld(true);this.dirty=true
+  }
   projectMapPoint(x:number,z:number,y=0){
     this.mapCamera.updateMatrixWorld(true)
     const p=new THREE.Vector3(x,y||groundHeight(x,z),z).project(this.mapCamera)
@@ -1368,7 +1388,7 @@ export class WalkWorld {
     if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.renderer.domElement.dataset.observedFps=String(Math.round(1000/Math.max(elapsed,1)));this.reportResourceStats();this.timer=now}
   }
   dispose(){
-    this.vasariView?.dispose();this.autoRoute=null;this.disposed=true;this.mobileRequest?.abort();cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
+    this.vasariView?.dispose();this.autoRoute=null;this.mapTouch.dispose();this.disposed=true;this.mobileRequest?.abort();cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
     window.removeEventListener('keydown',this.keydown);window.removeEventListener('keyup',this.keyup);window.removeEventListener('blur',this.clearKeys);document.removeEventListener('visibilitychange',this.onVisibility)
     const c=this.renderer.domElement;c.removeEventListener('pointerdown',this.pointerDown);c.removeEventListener('pointermove',this.pointerMove);c.removeEventListener('pointerup',this.pointerUp);c.removeEventListener('pointercancel',this.pointerUp);c.removeEventListener('wheel',this.wheel);c.removeEventListener('webglcontextlost',this.contextLost)
     if(this.mobileResources)this.releaseMobileExterior()

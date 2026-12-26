@@ -1,3 +1,4 @@
+import {MapTouchGesture,type ScreenPoint} from './MapTouchGesture'
 import type {MapQuality} from './OverviewMap'
 type MobileData={version:number;bounds:[number,number,number,number];count:number;buildings:[string,string][];green:string;water:string;bridges:string;roads:string}
 type Point={x:number;z:number}
@@ -18,12 +19,14 @@ export class MobileOverviewMap{
  private scale=1
  private frame=0
  private disposed=false
+ private touch:MapTouchGesture
  private press:{id:number;x:number;y:number;lastX:number;lastY:number;moved:boolean}|null=null
  renders=0
  constructor(private host:HTMLElement,private select:(x:number,z:number)=>void,private changed:()=>void){
   this.canvas=document.createElement('canvas');this.canvas.className='world-canvas map-mode';this.canvas.dataset.overview='true';this.canvas.dataset.overviewRenderer='canvas2d';this.canvas.setAttribute('aria-label','佛羅倫斯輕量手機概覽')
   const ctx=this.canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas2D unavailable');this.ctx=ctx;host.appendChild(this.canvas)
   this.canvas.addEventListener('pointerdown',this.down);this.canvas.addEventListener('pointermove',this.move);this.canvas.addEventListener('pointerup',this.up);this.canvas.addEventListener('pointercancel',this.cancel);this.canvas.addEventListener('wheel',this.wheel,{passive:false})
+  this.touch=new MapTouchGesture(this.canvas,{enabled:()=>!!this.paths&&!this.disposed,pan:(dx,dy)=>this.panBy(dx,dy),pinch:(previous,next,factor)=>this.pinchAt(previous,next,factor),tap:(x,y)=>this.tapAt(x,y)},host.parentElement??host)
   this.observer=new ResizeObserver(()=>this.resize());this.observer.observe(host);this.resize()
  }
  async init(){
@@ -51,6 +54,13 @@ export class MobileOverviewMap{
   this.invalidate()}
  projectMapPoint(x:number,z:number){const {w,h}=this.size(),c=this.center(),dx=x-c.x,dz=z-c.z,sx=w/2+this.offsetX+this.scale*(dx*cos-dz*sin),sy=h/2+this.offsetY+this.scale*(dx*sin+dz*cos);return{x:sx/w,y:sy/h,visible:sx>=0&&sx<=w&&sy>=0&&sy<=h}}
  private unproject(x:number,y:number):Point{const c=this.center(),{w,h}=this.size(),a=(x-w/2-this.offsetX)/this.scale,b=(y-h/2-this.offsetY)/this.scale;return{x:c.x+a*cos+b*sin,z:c.z-a*sin+b*cos}}
+ private panBy(dx:number,dy:number){const {w,h}=this.size();this.offsetX=clamp(this.offsetX+dx,-w*2,w*2);this.offsetY=clamp(this.offsetY+dy,-h*2,h*2);this.invalidate()}
+ private pinchAt(previous:ScreenPoint,next:ScreenPoint,factor:number){
+  const r=this.canvas.getBoundingClientRect(),px=previous.x-r.left,py=previous.y-r.top,nx=next.x-r.left,ny=next.y-r.top
+  const anchor=this.unproject(px,py),oldZoom=this.zoom;this.zoom=clamp(this.zoom*factor,.6,8);this.scale*=this.zoom/oldZoom
+  const p=this.projectMapPoint(anchor.x,anchor.z),{w,h}=this.size();this.panBy(nx-p.x*w,ny-p.y*h)
+ }
+ private tapAt(x:number,y:number){if(!this.paths)return;const r=this.canvas.getBoundingClientRect(),q=this.unproject(x-r.left,y-r.top),[x0,n0,x1,n1]=this.data!.bounds;if(q.x>=x0&&q.x<=x1&&q.z>=-n1&&q.z<=-n0)this.select(q.x,q.z)}
  mapZoom(factor:number){this.zoom=clamp(this.zoom*factor,.6,8);this.resize()}
  resetMap(){this.zoom=1;this.offsetX=this.offsetY=0;this.resize()}
  private invalidate(){if(!this.frame&&!this.disposed)this.frame=requestAnimationFrame(()=>{this.frame=0;this.render()})}
@@ -74,5 +84,5 @@ export class MobileOverviewMap{
  private cancel=()=>{this.press=null;this.canvas.classList.remove('dragging')}
  private wheel=(e:WheelEvent)=>{e.preventDefault();this.mapZoom(e.deltaY<0?1.1:1/1.1)}
  snapshotAndDispose(){let image='';try{image=this.canvas.toDataURL('image/webp',.72)}catch{}this.dispose();return image}
- dispose(){if(this.disposed)return;this.disposed=true;this.abort.abort();this.observer.disconnect();cancelAnimationFrame(this.frame);this.paths=undefined;this.data=undefined;this.canvas.width=this.canvas.height=1;this.canvas.remove()}
+ dispose(){if(this.disposed)return;this.disposed=true;this.touch.dispose();this.abort.abort();this.observer.disconnect();cancelAnimationFrame(this.frame);this.paths=undefined;this.data=undefined;this.canvas.width=this.canvas.height=1;this.canvas.remove()}
 }
