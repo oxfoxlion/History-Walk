@@ -38,3 +38,6 @@ Thumbs.db
 *.jks
 .idea/
 .vscode/
+
+# GitHub Pages standalone subpath build
+/dist-pages/
