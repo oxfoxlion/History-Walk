@@ -1,12 +1,16 @@
 export type ScreenPoint={x:number;y:number}
-type Contact=ScreenPoint&{startX:number;startY:number;marker:boolean;target:Element}
+type Contact=ScreenPoint&{startX:number;startY:number;startTime:number;marker:boolean;target:Element}
 type GestureCallbacks={
  enabled:()=>boolean
  pan:(dx:number,dy:number)=>void
  pinch:(previous:ScreenPoint,next:ScreenPoint,factor:number)=>void
  tap:(x:number,y:number)=>void
+ // Maps may continue panning after one finger leaves. Camera gestures
+ // require a fresh one-finger drag so the end of a pinch cannot look/tap.
+ panAfterPinch?:()=>boolean
+ tapMaxMs?:()=>number
 }
-/** Map-only touch tracker. Both touches are tracked even over POI labels.
+/** Shared touch tracker for maps and the 3D camera. Both map touches are tracked even over POI labels.
  *  Capture from the shell, so legacy mouse handlers and native synthetic
  *  clicks cannot turn a pinch or drag into a teleport. */
 export class MapTouchGesture{
@@ -33,7 +37,7 @@ export class MapTouchGesture{
   if(e.pointerType!=='touch'||!this.callbacks.enabled()||!this.surfaceTarget(e.target))return
   if(!this.contacts.size){this.dragged=false;this.multi=false;this.blockClickUntil=0}
   const target=e.target as Element,marker=!!target.closest('.map-landmark-pin,.map-landmark-label')
-  this.contacts.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,marker,target})
+  this.contacts.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,startTime:performance.now(),marker,target})
   if(this.contacts.size>1){this.multi=true;this.dragged=true}
   try{target.setPointerCapture(e.pointerId)}catch{}
   // Existing mouse/pointer drag code must not also see the same touch.
@@ -47,6 +51,7 @@ export class MapTouchGesture{
   p.x=e.clientX;p.y=e.clientY
   const pair=this.pair()
   if(pair&&oldCenter&&oldDistance){this.multi=true;this.dragged=true;this.callbacks.pinch(oldCenter,this.center(pair),this.distance(pair)/oldDistance);return}
+  if(this.multi&&this.callbacks.panAfterPinch?.()===false)return
   if(!this.dragged&&Math.hypot(p.x-p.startX,p.y-p.startY)<5)return
   this.dragged=true;this.callbacks.pan(dx,dy)
  }
@@ -55,7 +60,7 @@ export class MapTouchGesture{
  private end(e:PointerEvent,canceled:boolean){
   const p=this.contacts.get(e.pointerId);if(!p)return
   e.stopPropagation()
-  const tap=!canceled&&!this.dragged&&!this.multi&&this.contacts.size===1&&Math.hypot(e.clientX-p.startX,e.clientY-p.startY)<6
+  const tap=!canceled&&!this.dragged&&!this.multi&&this.contacts.size===1&&Math.hypot(e.clientX-p.startX,e.clientY-p.startY)<6&&performance.now()-p.startTime<(this.callbacks.tapMaxMs?.()??Infinity)
   this.contacts.delete(e.pointerId)
   if(canceled||!tap)this.blockClickUntil=performance.now()+500
   if(tap&&!p.marker&&this.callbacks.enabled()){this.blockClickUntil=performance.now()+500;this.callbacks.tap(e.clientX,e.clientY)}

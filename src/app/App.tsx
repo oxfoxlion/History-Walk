@@ -1,5 +1,6 @@
 import {MapTouchGesture,type ScreenPoint} from '../game/MapTouchGesture'
 import {ResponsivePanel,MobileHelp,useCompactLayout} from './MobileLayout'
+import {MobileFlightHud} from './MobileFlightHud'
 import {FreeStoryGuide} from './FreeStoryGuide'
 import {HistoricalPrompt,HistoricalDialogue} from './HistoricalDialogue'
 import {characterById} from '../content/historic-characters'
@@ -462,7 +463,7 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
         <button disabled={!ready||entering} className={tour.active||tourChooser?"selected":""} onClick={openTourChooser} aria-haspopup="dialog" aria-expanded={tourChooser}>◈ 導覽模式</button>
       </div>
 
-      {mode==="fly"&&<div className="speed flight-status"><span aria-label="空拍資訊">淨高 {flightInfo.altitude} m</span><select aria-label="飛行速度" title="飛行速度（Shift 加速）" value={flightInfo.speed} onChange={e=>{world.current?.setFlightSpeed(Number(e.target.value));e.currentTarget.blur()}}>{[5,10,25,45,65,90].map(n=><option key={n} value={n}>{n} m/s</option>)}</select></div>}
+      {mode==="fly"&&!compact&&<div className="speed flight-status"><span aria-label="空拍資訊">淨高 {flightInfo.altitude} m</span><select aria-label="飛行速度" title="飛行速度（Shift 加速）" value={flightInfo.speed} onChange={e=>{world.current?.setFlightSpeed(Number(e.target.value));e.currentTarget.blur()}}>{[5,10,25,45,65,90].map(n=><option key={n} value={n}>{n} m/s</option>)}</select></div>}
       <div className="quality"><span>畫質</span><button onClick={()=>changeQuality('eco')} className={quality==='eco'?'on':''}>省電 30</button><button onClick={()=>changeQuality('balanced')} className={quality==='balanced'?'on':''}>平衡 60</button></div>
       {mode==='walk'&&<label className="speed"><span>移動速度</span><select aria-label="移動速度" value={speed} onChange={e=>{changeSpeed(e.target.value as MoveSpeed);e.currentTarget.blur()}}>
         <option value="slow">散步 · {MOVE_SPEEDS.slow} m/s</option>
@@ -475,8 +476,8 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
     {ready&&mode==='map'&&<CityHistoryScroll/>}
     {ready&&mode==='map'&&<div className="zoom"><button aria-label="放大" onClick={()=>world.current?.mapZoom(1.25)}>＋</button><button aria-label="縮小" onClick={()=>world.current?.mapZoom(.8)}>−</button><button aria-label="重置地圖" onClick={()=>world.current?.resetMap()}>⌂</button></div>}
     {ready&&mode==='fly'&&<>
-      <div className="touchpad" aria-label="空拍移動">{directions.map(({d,label,cls})=>{const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}[d];return <button key={d} className={cls} aria-label={d} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);world.current?.setFlightKey(code,true)}} onPointerUp={()=>world.current?.setFlightKey(code,false)} onLostPointerCapture={()=>world.current?.setFlightKey(code,false)}>{label}</button>})}</div>
-      <div className="flight-actions">{[["Space","升高"],["ControlLeft","降低"]].map(([code,label])=><button key={code} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);world.current?.setFlightKey(code,true)}} onPointerUp={()=>world.current?.setFlightKey(code,false)} onLostPointerCapture={()=>world.current?.setFlightKey(code,false)}>{label}</button>)}<button onClick={()=>world.current?.resetFlight()}>重置空拍</button></div>
+      <div className="touchpad" aria-label="空拍移動">{directions.map(({d,label,cls})=>{const code={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD'}[d];return <button key={d} className={cls} aria-label={d} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);world.current?.setFlightKey(code,true)}} onPointerUp={()=>world.current?.setFlightKey(code,false)} onPointerCancel={()=>world.current?.setFlightKey(code,false)} onLostPointerCapture={()=>world.current?.setFlightKey(code,false)}>{label}</button>})}</div>
+      {compact?<MobileFlightHud altitude={flightInfo.altitude} speed={flightInfo.speed} onAltitude={direction=>world.current?.adjustFlightAltitude(direction)} onSpeed={speed=>world.current?.setFlightSpeed(speed)} onReset={()=>world.current?.resetFlight()}/>: <div className="flight-actions">{[["Space","升高"],["ControlLeft","降低"]].map(([code,label])=><button key={code} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);world.current?.setFlightKey(code,true)}} onPointerUp={()=>world.current?.setFlightKey(code,false)} onPointerCancel={()=>world.current?.setFlightKey(code,false)} onLostPointerCapture={()=>world.current?.setFlightKey(code,false)}>{label}</button>)}<button onClick={()=>world.current?.resetFlight()}>重置空拍</button></div>}
     </>}
     {ready&&mode==='walk'&&<>
       <div className="touchpad" aria-label="觸控移動">

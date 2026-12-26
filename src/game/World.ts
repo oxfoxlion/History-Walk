@@ -1,4 +1,5 @@
 import {MapTouchGesture,type ScreenPoint} from './MapTouchGesture'
+import {DEFAULT_ORBIT_DISTANCE,zoomWalkLens,zoomWalkOrbit,pinchFlightWheelDelta,flightAltitudeStepDelta} from './CameraGesture'
 import {TowerClimb,type TowerProgress} from './TowerClimb'
 import {nearCornerFactor,walkCameraNear,distanceToEdges} from './WalkCameraClearance'
 import * as THREE from 'three'
@@ -197,12 +198,24 @@ export class WalkWorld {
   private flight=new FlightCamera(city.bounds,flightSurface)
   private flightKeys=new Set<string>()
   private lastFlightReport=0
-  private reportFlight(){const p=this.flight.camera.position;this.onFlightChange?.({altitude:Math.round(this.flight.altitude),speed:Math.round(this.flight.speed),x:p.x,z:p.z})}
-  setFlightKey(code:string,pressed:boolean){if(pressed)this.flightKeys.add(code);else this.flightKeys.delete(code)}
+  private reportFlight(){
+    const p=this.flight.camera.position,altitude=Math.round(this.flight.altitude),speed=Math.round(this.flight.speed),d=this.renderer.domElement.dataset
+    d.flightAltitude=String(this.flight.altitude);d.flightSpeed=String(speed);d.flightX=String(p.x);d.flightZ=String(p.z);d.flightYaw=String(this.flight.yaw);d.flightPitch=String(this.flight.pitch)
+    this.onFlightChange?.({altitude,speed,x:p.x,z:p.z})
+  }
+  setFlightKey(code:string,pressed:boolean){if(pressed){if(this.cameraInputAllowed())this.flightKeys.add(code)}else this.flightKeys.delete(code)}
+  private applyFlightAltitude(delta:number){
+    if(this.mode!=='fly'||!this.cameraInputAllowed())return false
+    const changed=this.flight.changeAltitude(delta)
+    if(changed){this.refreshTiles();this.reportFlight();this.dirty=true}
+    return changed
+  }
+  adjustFlightAltitude(direction:-1|1){return this.applyFlightAltitude(flightAltitudeStepDelta(direction))}
   setFlightSpeed(speed:number){this.flight.setSpeed(speed);this.reportFlight()}
   resetFlight(){this.flight.reset();this.flightKeys.clear();this.refreshTiles(true);this.reportFlight()}
   private avatar=new PlayerAvatar()
   private thirdPerson=false
+  private touchOrbitScale=1
   private autoRoute:AutoRoute|null=null
   private cameraBoom=new THREE.Vector3()
   private cameraCollisionBall?:RAPIER.Ball
@@ -278,7 +291,7 @@ export class WalkWorld {
     this.cancelAutoRoute()
     // Keep a seated visitor on the real chair. Neither perspective teleports.
     if(!this.sitting)this.resetAction()
-    this.clearKeys();this.pointer=null
+    this.clearKeys();this.pointer=null;this.mapTouch.reset()
     this.renderer.domElement.classList.remove('dragging')
     const player=this.avatar.position,eye=new THREE.Vector3(player.x,player.y+(this.sitting?this.seatHeight+.86:1.71),player.z)
     const look=dialogueLook(eye,dialogueFrameTarget(eye,target,this.walkCamera.fov,1),this.yaw)
@@ -330,7 +343,7 @@ export class WalkWorld {
     if(!vasariView){if(this.mobileResources)this.releaseMobileExterior();else{for(const a of this.tileAssets.values())this.releaseAsset(a);this.tileAssets.clear();this.desiredTiles.clear()}}
     this.lastTilePose=null;this.updateShellVisibility()
     const spawn=throughPortal&&place.portalSpawn?place.portalSpawn:place.spawn
-    this.insidePos={x:spawn[0],z:spawn[1]};this.avatar.snap(this.insidePos.x,this.insidePos.z);this.yaw=place.yaw;this.pitch=.08;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix()
+    this.insidePos={x:spawn[0],z:spawn[1]};this.avatar.snap(this.insidePos.x,this.insidePos.z);this.yaw=place.yaw;this.pitch=.08;this.touchOrbitScale=1;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix()
     this.updateCamera();this.publishPose(true);this.last=0;return true
   }
   exitInterior(other=false){
@@ -387,7 +400,14 @@ export class WalkWorld {
     window.addEventListener('blur',this.clearKeys)
     document.addEventListener('visibilitychange',this.onVisibility)
     const canvas=this.renderer.domElement
-    this.mapTouch=new MapTouchGesture(canvas,{enabled:()=>this.mode==='map'&&!this.disposed,pan:(dx,dy)=>this.panMap(dx,dy),pinch:(previous,next,factor)=>this.pinchMap(previous,next,factor),tap:(x,y)=>this.selectMapPoint(x,y)},host.parentElement??host)
+    this.mapTouch=new MapTouchGesture(canvas,{
+      enabled:()=>this.cameraInputAllowed(),
+      pan:(dx,dy)=>this.dragCamera(dx,dy),
+      pinch:(previous,next,factor)=>this.pinchCamera(previous,next,factor),
+      tap:(x,y)=>{if(this.mode==='map')this.selectMapPoint(x,y);else if(this.mode==='walk'&&!this.sitting)this.clickWalkAt(x,y)},
+      panAfterPinch:()=>this.mode==='map',
+      tapMaxMs:()=>this.mode==='walk'?600:Infinity
+    },host.parentElement??host)
     canvas.addEventListener('pointerdown',this.pointerDown)
     canvas.addEventListener('pointermove',this.pointerMove)
     canvas.addEventListener('pointerup',this.pointerUp)
@@ -779,7 +799,7 @@ export class WalkWorld {
   }
   private hiddenMemorials?:THREE.Group
   private heritageReading=false
-  setHeritageReading(reading:boolean){this.heritageReading=reading;if(reading){this.cancelAutoRoute();this.clearKeys()}}
+  setHeritageReading(reading:boolean){this.heritageReading=reading;if(reading){this.cancelAutoRoute();this.clearKeys();this.mapTouch.reset()}}
   private guideArrows?:THREE.InstancedMesh
   private guideMarker?:HTMLDivElement
   private guideTarget:{x:number,z:number,name:string}|null=null
@@ -1039,12 +1059,12 @@ export class WalkWorld {
     if(!dest)return null
     this.cancelAutoRoute();this.resetAction();this.clearKeys();this.body.setTranslation({x:dest.x,y:plazaHeight(dest.x,dest.z)+1.01,z:dest.z},true)
     this.body.setNextKinematicTranslation({x:dest.x,y:plazaHeight(dest.x,dest.z)+1.01,z:dest.z})
-    this.world.step();if(view){this.yaw=view.yaw;this.pitch=view.pitch;this.walkCamera.zoom=view.zoom??1;this.walkCamera.updateProjectionMatrix()}this.updateCamera();this.publishPose(true);this.dirty=true
+    this.world.step();if(view){this.yaw=view.yaw;this.pitch=view.pitch;this.touchOrbitScale=1;this.walkCamera.zoom=view.zoom??1;this.walkCamera.updateProjectionMatrix()}this.updateCamera();this.publishPose(true);this.dirty=true
     return dest
   }
   setQuality(quality:Quality){this.quality=quality;this.resize();this.refreshTiles(true)}
-  setDirection(d:Direction,pressed:boolean){if(pressed&&this.historicalDialogueActive())return;if(pressed){if(this.sitting)this.standUp();this.cancelAutoRoute();this.keys.add(d)}else this.keys.delete(d)}
-  reset(){this.cancelAutoRoute();this.resetAction();if(this.insideScene){const place=this.insidePlace??DUOMO;this.towerClimb=place.tower?new TowerClimb(place.tower):null;this.insidePos={x:place.spawn[0],z:place.spawn[1]};this.yaw=place.yaw;this.pitch=.08;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);return}if(this.body){this.body.setTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]},true);this.body.setNextKinematicTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]});this.world.step()}this.yaw=0;this.pitch=0;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);this.dirty=true}
+  setDirection(d:Direction,pressed:boolean){if(pressed&&!this.cameraInputAllowed())return;if(pressed){if(this.sitting)this.standUp();this.cancelAutoRoute();this.keys.add(d)}else this.keys.delete(d)}
+  reset(){this.cancelAutoRoute();this.resetAction();this.touchOrbitScale=1;if(this.insideScene){const place=this.insidePlace??DUOMO;this.towerClimb=place.tower?new TowerClimb(place.tower):null;this.insidePos={x:place.spawn[0],z:place.spawn[1]};this.yaw=place.yaw;this.pitch=.08;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);return}if(this.body){this.body.setTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]},true);this.body.setNextKinematicTranslation({x:city.spawn[0],y:1.01,z:city.spawn[1]});this.world.step()}this.yaw=0;this.pitch=0;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.publishPose(true);this.dirty=true}
   mapZoom(factor:number){this.zoom=THREE.MathUtils.clamp(this.zoom*factor,.6,8);this.resize()}
   private pinchMap(previous:ScreenPoint,next:ScreenPoint,factor:number){
     const rect=this.renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return
@@ -1105,7 +1125,7 @@ export class WalkWorld {
   }
   private clearKeys=()=>{this.flightKeys.clear();this.keys.clear();this.shiftKeys.clear();this.lookKeys.clear();this.spacePan=false;this.renderer.domElement.classList.remove('space-pan')}
   private keydown=(e:KeyboardEvent)=>{
-    if(this.historicalDialogueActive()||this.heritageReading)return
+    if(!this.cameraInputAllowed())return
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement||e.metaKey||e.altKey)return
     if(this.mode==='fly'){if(FLIGHT_KEYS.has(e.code)){e.preventDefault();this.flightKeys.add(e.code)}return}
     if(e.ctrlKey)return
@@ -1121,8 +1141,33 @@ export class WalkWorld {
     else this.panMap(d==='left'?26:d==='right'?-26:0,d==='forward'?26:d==='back'?-26:0)
   }
   private keyup=(e:KeyboardEvent)=>{this.flightKeys.delete(e.code);const d=KEY_MAP[e.code];if(d)this.keys.delete(d);this.shiftKeys.delete(e.code);this.lookKeys.delete(e.code);if(e.code==='Space'){this.spacePan=false;this.renderer.domElement.classList.remove('space-pan')}}
+  private cameraInputAllowed(){
+    return this.active&&!this.disposed&&!this.webglLost&&!!this.body&&!this.enteringInside&&!this.historicalDialogueActive()&&!this.heritageReading&&!document.querySelector('dialog[open]')
+  }
+  private changeWalkLens(factor:number){
+    const next=zoomWalkLens(this.walkCamera.zoom,factor)
+    if(next===this.walkCamera.zoom)return
+    this.walkCamera.zoom=next;this.walkCamera.updateProjectionMatrix();this.updateCamera();this.dirty=true
+  }
+  private pinchCamera(previous:ScreenPoint,next:ScreenPoint,factor:number){
+    if(!this.cameraInputAllowed())return
+    if(this.mode==='map'){this.pinchMap(previous,next,factor);return}
+    if(this.mode==='fly'){this.applyFlightAltitude(pinchFlightWheelDelta(factor));return}
+    // Never cancel automatic guidance or change the player's position when
+    // pinching. Only a deliberate new one-finger look/steering gesture does.
+    if(this.thirdPerson&&!(this.towerClimb&&this.towerClimb.rest===null)){
+      this.touchOrbitScale=zoomWalkOrbit(this.touchOrbitScale,factor);this.updateCamera();this.dirty=true
+    }else this.changeWalkLens(factor)
+  }
+  private dragCamera(dx:number,dy:number){
+    if(!this.cameraInputAllowed())return
+    if(this.mode==='map'){this.panMap(dx,dy);return}
+    if(this.mode==='fly'){if(this.flight.look(dx,dy)){this.reportFlight();this.dirty=true}return}
+    if(dx||dy)this.cancelAutoRoute()
+    this.yaw-=dx*.003;this.pitch=THREE.MathUtils.clamp(this.pitch-dy*.003,-1.35,1.35);this.updateCamera();this.publishPose();this.dirty=true
+  }
   private pointerDown=(e:PointerEvent)=>{
-    if(this.historicalDialogueActive())return
+    if(!this.cameraInputAllowed())return
     if(this.pointer!==null||e.button!==0)return
     this.pointer=e.pointerId;this.pointerStarted=performance.now();this.downX=this.lastX=e.clientX;this.downY=this.lastY=e.clientY
     this.mapDragged=this.spacePan
@@ -1130,20 +1175,18 @@ export class WalkWorld {
     this.renderer.domElement.classList.add('dragging')
   }
   private pointerMove=(e:PointerEvent)=>{
-    if(e.pointerId!==this.pointer)return
+    if(e.pointerId!==this.pointer||!this.cameraInputAllowed())return
     if(!this.mapDragged){
       if(Math.hypot(e.clientX-this.downX,e.clientY-this.downY)<6)return
       this.mapDragged=true
     }
     const dx=e.clientX-this.lastX,dy=e.clientY-this.lastY;this.lastX=e.clientX;this.lastY=e.clientY
-    if(this.mode==='map'){this.panMap(dx,dy);return}
-    if(this.mode==='fly'){this.flight.look(dx,dy);this.dirty=true;return}
-    if(dx||dy)this.cancelAutoRoute()
-    this.yaw-=dx*.003;this.pitch=THREE.MathUtils.clamp(this.pitch-dy*.003,-1.35,1.35);this.updateCamera();this.publishPose();this.dirty=true
+    this.dragCamera(dx,dy)
   }
   private pointerUp=(e:PointerEvent)=>{
     if(e.pointerId!==this.pointer)return
     this.pointer=null;this.renderer.domElement.classList.remove('dragging')
+    if(!this.cameraInputAllowed())return
     if(this.mode==='map'&&e.type==='pointerup'&&!this.mapDragged&&!this.spacePan&&Math.hypot(e.clientX-this.downX,e.clientY-this.downY)<6){
       this.selectMapPoint(e.clientX,e.clientY)
     }else if(this.mode==='walk'&&!this.sitting&&e.type==='pointerup'&&!this.mapDragged&&performance.now()-this.pointerStarted<600&&Math.hypot(e.clientX-this.downX,e.clientY-this.downY)<6){
@@ -1166,20 +1209,19 @@ export class WalkWorld {
     this.onMapSelect(point.x,point.z)
   }
   private wheel=(e:WheelEvent)=>{
-    if(this.historicalDialogueActive())return
+    if(!this.cameraInputAllowed())return
     if(e.deltaY===0)return
     e.preventDefault()
     if(this.mode==='map'){this.mapZoom(e.deltaY<0?1.1:1/1.1);return}
-    if(this.mode==='fly'){const unit=e.deltaMode===1?16:e.deltaMode===2?this.host.clientHeight:1;if(this.flight.changeAltitude(e.deltaY*unit)){this.refreshTiles();this.reportFlight()}return}
+    if(this.mode==='fly'){const unit=e.deltaMode===1?16:e.deltaMode===2?this.host.clientHeight:1;this.applyFlightAltitude(e.deltaY*unit);return}
     // Zoom the lens, not the player, so observing buildings cannot bypass collisions.
     const unit=e.deltaMode===1?16:e.deltaMode===2?this.host.clientHeight:1
     const delta=THREE.MathUtils.clamp(e.deltaY*unit,-240,240)
-    this.walkCamera.zoom=THREE.MathUtils.clamp(this.walkCamera.zoom*Math.exp(-delta*.002),.65,2.5)
-    this.walkCamera.updateProjectionMatrix();this.updateCamera();this.dirty=true
+    this.changeWalkLens(Math.exp(-delta*.002))
   }
-  private onVisibility=()=>{this.active=!document.hidden&&!this.webglLost;this.clearKeys();this.last=0;this.accumulator=0;this.dirty=true}
+  private onVisibility=()=>{this.active=!document.hidden&&!this.webglLost;this.clearKeys();this.mapTouch.reset();this.last=0;this.accumulator=0;this.dirty=true}
   private contextLost=(e:Event)=>{
-    e.preventDefault();this.webglLost=true;this.active=false;this.clearKeys();this.cancelAutoRoute()
+    e.preventDefault();this.webglLost=true;this.active=false;this.clearKeys();this.mapTouch.reset();this.cancelAutoRoute()
     if(this.mobileResources)this.releaseMobileExterior()
     this.renderer.domElement.dataset.contextLost='true'
     this.onError(this.mobileResources?'3D 圖形資源已中斷。手機已採用精簡資源模式，請重新載入再試一次。':'3D 圖形資源已中斷，請重新載入再試一次。')
@@ -1220,7 +1262,13 @@ export class WalkWorld {
     this.weather?.setHighView(highView)
     this.avatar.position.set(x,groundY+this.jumpHeight,z);this.avatar.rotation.y=seated?.yaw??this.yaw
     if(seated)this.avatar.setLook(this.yaw-seated.yaw,this.pitch)
-    const updateNear=(near:number)=>this.setWalkCameraNear(near)
+    const updateNear=(near:number)=>{
+      this.setWalkCameraNear(near)
+      const d=this.renderer.domElement.dataset,c=this.walkCamera
+      d.walkZoom=String(c.zoom);d.walkOrbitRequested=String(DEFAULT_ORBIT_DISTANCE*this.touchOrbitScale)
+      d.walkCameraDistance=String(this.avatar.visible?Math.hypot(c.position.x-x,c.position.z-z):0)
+      d.walkYaw=String(this.yaw);d.walkPitch=String(this.pitch)
+    }
     const conversationTarget=this.activeHistoricCharacters()?.getConversationFocus()??null
     const firstPerson=()=>{
       this.avatar.visible=false
@@ -1266,7 +1314,7 @@ export class WalkWorld {
     this.cameraAnchor.set(x,groundY+this.jumpHeight+(this.sitting?this.seatHeight+(seated?.id.startsWith('duomo-')?.72:.62):1.12),z)
     this.cameraOrbit.set(THREE.MathUtils.clamp(this.pitch-.22,-1.20,1.12),this.yaw,0,'YXZ')
     this.cameraBoom.set(0,0,1).applyEuler(this.cameraOrbit)
-    const maximum=3.85
+    const maximum=DEFAULT_ORBIT_DISTANCE*this.touchOrbitScale
     let distance=maximum
     const valid=(cx:number,cz:number)=>this.insideScene?this.interiorWalkable(cx,cz):isWalkable(cx,cz)
     if(this.seatedSeat){
@@ -1276,7 +1324,7 @@ export class WalkWorld {
       // chair/table proxies, but cannot end in or cross a wall.
       const stand=this.seatedSeat.stand,seat=this.seatedSeat.seat,place=this.insidePlace
       const angles=[0,.24,-.24,.48,-.48,.76,-.76,1.03,-1.03,1.3,-1.3,1.65,-1.65,2.15,-2.15,Math.PI].map(d=>this.yaw+d)
-      for(const angle of angles)for(const radius of [2.65,2.1,3.15,1.65,3.75,4.3]){
+      for(const angle of angles)for(const radius of [2.65,2.1,3.15,1.65,3.75,4.3].map(r=>THREE.MathUtils.clamp(r*this.touchOrbitScale,1.25,6.55))){
         const cx=x+Math.sin(angle)*radius,cz=z+Math.cos(angle)*radius
         if(!valid(cx,cz))continue
         // Walkability can be false at the seat itself. Once clear of its
@@ -1309,8 +1357,9 @@ export class WalkWorld {
       this.avatar.visible=true;this.walkCamera.position.set(stand.x,groundY+1.72,stand.z)
       this.walkCamera.lookAt(this.cameraAnchor);updateNear(.12);return
     }
-    for(let d=.22;d<=maximum;d+=.22){
+    for(let d=Math.min(.22,maximum);;d=Math.min(maximum,d+.22)){
       if(!valid(x+this.cameraBoom.x*d,z+this.cameraBoom.z*d)){distance=Math.max(0,d-.30);break}
+      if(d>=maximum)break
     }
     if(!this.insideScene&&this.world){
       // Sweep a camera-sized volume, not an infinitely thin center ray.
@@ -1336,6 +1385,7 @@ export class WalkWorld {
   }
   private move(){
     this.updateJump()
+    if(!this.cameraInputAllowed()){this.clearKeys();return}
     const turn=(this.lookKeys.has('KeyQ')?1:0)-(this.lookKeys.has('KeyE')?1:0)
     const tilt=(this.lookKeys.has('KeyR')?1:0)-(this.lookKeys.has('KeyF')?1:0)
     if(turn||tilt){
@@ -1403,6 +1453,7 @@ export class WalkWorld {
     if(this.mode==='fly'){
       if(this.guideMarker)this.guideMarker.hidden=true
       if(this.guideArrows)this.guideArrows.visible=false
+      if(this.flightKeys.size&&!this.cameraInputAllowed())this.flightKeys.clear()
       if(this.flight.step(Math.min(elapsed/1000,.05),this.flightKeys))this.refreshTiles()
       if(now-this.lastFlightReport>200){this.lastFlightReport=now;this.reportFlight()}
       this.landscape?.tick(Math.min(elapsed/1000,.05),Math.min(elapsed/1000,.5));this.weather?.tick(Math.min(elapsed/1000,.05),this.flight.camera,this.quality,'fly');this.outdoorCrowd?.update(Math.min(elapsed/1000,.05),this.flight.camera,undefined,this.quality==='eco',true);this.renderer.render(this.scene,this.flight.camera)

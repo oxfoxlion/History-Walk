@@ -52,7 +52,7 @@ export function MobileHelp({mode}:{mode:'map'|'walk'|'fly'}){
   <button type="button" className="mobile-help-toggle" aria-label="操作說明" aria-expanded={panel.open} aria-controls={id} onClick={panel.toggle}>?</button>
   <div id={id} className="mobile-help-body" hidden={!panel.open} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')panel.close()}}>
    <strong>手機操作</strong>
-   {mode==='map'?<p>拖曳地圖平移，右下角 ＋／− 縮放，點地標或地圖直接前往。</p>:mode==='fly'?<p>按住方向鍵飛行，滑動畫面轉向，右下角升高／降低。</p>:<p>按住左側方向鍵移動，滑動畫面轉視角，也能點地面自動走過去。靠近人物、景點或入口時，直接點「對話」、「歷史解說」或「進入」。</p>}
+   {mode==='map'?<p>拖曳地圖平移，右下角 ＋／− 縮放，點地標或地圖直接前往。</p>:mode==='fly'?<p>左下方向鍵飛行，單指拖動畫面轉向。兩指張開降低高度、合攏升高；右下 ＋／− 可調整高度，速度可直接選擇。</p>:<p>左下方向鍵移動，單指拖動畫面轉頭，兩指張開拉近視角、合攏拉遠。漫遊時可點地面自動走過去；靠近人物、景點或入口時可點對話、歷史解說或進入。</p>}
    <button type="button" onClick={panel.close}>知道了</button>
   </div>
  </aside>

@@ -1,0 +1,20 @@
+/* A small touch-only airframe console; the left thumb keeps the directional
+   pad while the right thumb can change height/speed without opening a drawer. */
+.shell.mobile-ui .mobile-flight-hud{
+ position:absolute;right:calc(8px + var(--safe-right));bottom:var(--hud-bottom);z-index:2;
+ display:grid;gap:5px;width:164px;max-width:calc(100vw - 154px - var(--safe-left) - var(--safe-right));
+ margin:0;padding:6px;box-sizing:border-box;border:1px solid #cdb99a;border-radius:10px;
+ background:#fcf7e8eb;color:#654a35;box-shadow:0 2px 9px #432f2124;font-size:12px;touch-action:none;
+}
+.mobile-flight-altitude{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:4px;align-items:center}
+.mobile-flight-altitude>span{display:grid;line-height:1.1;gap:3px;text-align:center;white-space:nowrap}
+.mobile-flight-altitude small{font-size:10px;color:#796650;font-weight:500}
+.mobile-flight-altitude strong{font-size:15px;font-weight:750;font-variant-numeric:tabular-nums}
+.mobile-flight-hud button{height:40px;padding:0;display:grid;place-items:center;background:#f3e8d2;color:#795843;border:1px solid #d0bfa1;border-radius:7px;font-size:20px;font-weight:650;touch-action:manipulation}
+.mobile-flight-hud button:active{background:#d8c3a5}
+.mobile-flight-speed{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:4px;align-items:center}
+.mobile-flight-speed label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px;font-weight:600;white-space:nowrap}
+.mobile-flight-speed label span{font-size:11px}
+.mobile-flight-hud select{width:100%;min-width:0;height:37px;box-sizing:border-box;padding:4px 0;color:#69513c;font-size:13px;font-weight:600;border:1px solid #d0bfa1;border-radius:6px;background:#fffaf0}
+.mobile-flight-speed button{height:37px;font-size:19px}
+@media(max-width:349px){.shell.mobile-ui .mobile-flight-hud{width:148px;padding:5px;gap:4px}.mobile-flight-altitude{grid-template-columns:36px minmax(0,1fr) 36px}.mobile-flight-altitude strong{font-size:13px}.mobile-flight-hud button{height:38px}}
