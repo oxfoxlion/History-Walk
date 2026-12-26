@@ -1,0 +1,15 @@
+{
+  "title": "David (Michelangelo); scan adapted for History Walk",
+  "scanCreator": "Scan the World @ MyMiniFactory",
+  "source": "https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl",
+  "sourceSha1": "4d9648fad3882ea2fcb5c17232ef4826b23c045c",
+  "license": "CC BY-SA 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "adaptation": "Decimated to 35,000 triangles, matte marble material, uniformly scaled to 5.17m and placed at Piazza della Signoria replica's survey position. The adapted GLB is also CC BY-SA 4.0; no claim of endorsement. Separate from original artwork models.",
+  "placementSource": "https://www.openstreetmap.org/node/1280727034",
+  "heightSource": "https://www.galleriaaccademiafirenze.it/en/artworks/david-michelangelo/",
+  "file": "florence-david.glb",
+  "triangles": 35000,
+  "bytes": 637304,
+  "meshoptPositionPrecisionBits": 24
+}

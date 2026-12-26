@@ -1,0 +1,15 @@
+{
+  "title": "Piazzale Michelangelo bronze copy, 5.17m approximate",
+  "scanCreator": "Scan the World @ MyMiniFactory",
+  "source": "https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl",
+  "sourceSha1": "4d9648fad3882ea2fcb5c17232ef4826b23c045c",
+  "license": "CC BY-SA 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "adaptation": "Existing CC BY-SA 4.0 David scan, 35,000 triangle normalized, original verdigris bronze material, public outdoor podium location approximation. Not a scan of the bronze copy itself.",
+  "placementSource": "https://www.openstreetmap.org/node/11514175156",
+  "heightSource": "https://www.galleriaaccademiafirenze.it/en/artworks/david-michelangelo/",
+  "file": "florence-piazzale-david.glb",
+  "triangles": 35000,
+  "bytes": 636996,
+  "meshoptPositionPrecisionBits": 24
+}

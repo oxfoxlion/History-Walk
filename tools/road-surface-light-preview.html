@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body,html{margin:0;overflow:hidden;background:#dbe9ec}#status{position:absolute;top:12px;left:12px;font:15px monospace;padding:8px;background:white;z-index:10}</style></head><body><div id="status">Loading actual road layer</div><script type="module">
+import * as T from 'three'
+import {RoadSurfaceLayer} from '/src/game/RoadSurface.ts'
+import city from '/src/content/florence.json'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+const view=new URLSearchParams(location.search).get('view')||'station'
+const sites={station:{x:-600,z:-608,tx:-588,tz:-568},stationwest:{x:-676,z:-600,tx:-635,tz:-567},tornabuoni:{x:-316,z:-128,tx:-321,tz:-215},sassetti:{x:-199,z:-76,tx:-202,tz:-153},panzani:{x:-398,z:-479,tx:-335,tz:-423}}
+const s=sites[view];const scene=new T.Scene();scene.background=new T.Color('#dbe9ec');scene.add(new T.HemisphereLight('#f7fbff','#d7cfc1',2.25));scene.add(new T.AmbientLight('#ffffff',.8));const sun=new T.DirectionalLight('#fff1d9',2.1);sun.position.set(-450,800,500);scene.add(sun)
+const base=new T.Mesh(new T.PlaneGeometry(2200,2400),new T.MeshLambertMaterial({color:'#bfbab0'}));base.rotation.x=-Math.PI/2;base.position.set(-200,-.005,-200);scene.add(base)
+const group=new T.Group();scene.add(group);const resources=[];new RoadSurfaceLayer(group,resources).mode(false)
+const shape=r=>{const a=new T.Shape();a.moveTo(...r[0]);r.slice(1).forEach(p=>a.lineTo(...p));a.closePath();return a}
+const meshes=[]
+for(const b of city.buildings){
+ if(b.id==='osmStation3324492'&&view.startsWith('station'))continue
+ for(const p of b.polygons){if(!p[0].some(([x,y])=>Math.hypot(x-s.x,-y-s.z)<95))continue;const sh=shape(p[0]);for(const r of p.slice(1)){const h=new T.Path();h.moveTo(...r[0]);r.slice(1).forEach(p=>h.lineTo(...p));h.closePath();sh.holes.push(h)}const g=new T.ExtrudeGeometry(sh,{depth:b.height,bevelEnabled:false,steps:1});g.rotateX(-Math.PI/2);meshes.push(g)}
+}
+if(meshes.length){const gg=mergeGeometries(meshes);scene.add(new T.Mesh(gg,new T.MeshLambertMaterial({color:'#c3ad95'})))}
+if(view.startsWith('station')){try{const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/models/florence-smn-station.glb');scene.add(gltf.scene)}catch(e){console.warn(e)}}
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(1440,900);renderer.setPixelRatio(1);document.body.appendChild(renderer.domElement)
+const camera=new T.PerspectiveCamera(65,1440/900,.05,1500);camera.position.set(s.x,1.71,s.z);camera.lookAt(s.tx,.85,s.tz);renderer.render(scene,camera)
+document.getElementById('status').textContent='RoadSurface localhost QA — '+view+' | '+JSON.stringify(renderer.info.render)
+</script></body></html>

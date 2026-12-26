@@ -1,0 +1,15 @@
+{
+  "title": "Michelangelo David, Accademia Tribuna virtual presentation",
+  "scanCreator": "Scan the World @ MyMiniFactory",
+  "source": "https://commons.wikimedia.org/wiki/File:David_(Michelangelo).stl",
+  "sourceSha1": "4d9648fad3882ea2fcb5c17232ef4826b23c045c",
+  "license": "CC BY-SA 4.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "adaptation": "Same public Scan the World mesh; decimated to 35000 triangles, normalized to 5.17m, matte marble, rotated toward Hall of Prisoners and placed on separate original virtual museum pedestal (1.79m). Model itself CC BY-SA 4.0; architecture is separate.",
+  "placementSource": "https://www.galleriaaccademiafirenze.it/wp-content/uploads/2024/07/GAF_mappa_2024_EN.pdf",
+  "heightSource": "https://www.galleriaaccademiafirenze.it/en/artworks/david-michelangelo/",
+  "file": "florence-accademia-david.glb",
+  "triangles": 35000,
+  "bytes": 637216,
+  "meshoptPositionPrecisionBits": 24
+}

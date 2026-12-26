@@ -1,0 +1,76 @@
+{
+  "osmW315223125": {
+    "facadeReference": {
+      "status": "official architecture description",
+      "url": "https://www.uffizi.it/en/artworks/knight-s-building-and-rampart-palazzina-e-bastione-del-cavaliere",
+      "note": "Official five doorways/ten pilasters, cornice and terracotta vases/statues; parapet/garden retained. DSM footprint spans rampart and is unsuitable for visible single-storey garden-side height. Display proxy 6m."
+    },
+    "displayHeight": 6,
+    "displayHeightSource": "Uffizi facade proportion proxy; raw DSM includes rampart"
+  },
+  "osmW72905106": {
+    "facadeReference": {
+      "status": "architecture inventory",
+      "url": "https://www.palazzospinelli.org/architetture/risultati-via.asp?offset=2040",
+      "note": "Stone medieval tower silhouette, approximate; no interior."
+    }
+  },
+  "osmW72915036": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://commons.wikimedia.org/wiki/File:Italie,_Florence,_Torre_San_Niccolò_et_en-haut_la_Piazzale_Michelangelo_(50130289593).jpg",
+      "note": "Medieval crenellated crown, three stacked arched recesses and stone walls. Solid collision remains, no interior reconstructed."
+    },
+    "displayHeight": 44.5,
+    "displayHeightSource": "Comune Firenze 2024 restoration approx 45m; DSM p92 42.25m"
+  },
+  "osmW306694402": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://www.finestresullarte.info/musei/museo-casa-siviero-firenze-sara-ristrutturato-e-reso-interamente-accessibile",
+      "note": "Yellow neo-Renaissance villa, pale shutters, horizontal string course, quoined corners, triangular pediments and shallow entrance balcony."
+    }
+  },
+  "osmW307539777": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzina_Pontenani_00.JPG",
+      "note": "Ochre plaster, brown shutters, three levels, quoined stone corner, arched doorway and barred ground floor. Main road and side geometry aligned; dimensions approximated."
+    }
+  },
+  "osmW662908308": {
+    "facadeReference": {
+      "status": "photo-reference skyline",
+      "url": "https://commons.wikimedia.org/wiki/File:Santa_Croce_di_Firenze_viewed_from_Giotto_Campanile_dllu.jpg",
+      "note": "Santa Croce campanile location and slender spire; not a measured facade."
+    }
+  },
+  "osmW204144329": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://www.italia.it/it/toscana/firenze/luoghi-della-cultura/casa-buonarroti",
+      "note": "Pale plaster, stone quoins and continuous sills, shuttered windows, barred ground level and arched entrance with bronze bust; proportions approximate."
+    }
+  },
+  "osmW307276581": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_dei_ciompi_11,_casa_di_lorenzo_ghiberti_01.JPG",
+      "note": "Pale plaster, teal louvers, four upper window axes, plain portal, plaque, ground-level storefront. Current merchant name omitted."
+    }
+  },
+  "osmW307277595": {
+    "facadeReference": {
+      "status": "architecture inventory",
+      "url": "https://biblio.toscana.it/argomento/Casa%20Francioni%20Pampaloni",
+      "note": "Named building, simple windows and restrained facade, approximate."
+    }
+  },
+  "osmW788615414": {
+    "facadeReference": {
+      "status": "photo-identified",
+      "url": "https://www.firenzedintorni.it/it/mercato-sant-ambrogio-banchi-alimentari-sotto-nuova-tettoia.html",
+      "note": "Historic iron hall, green-grey louver bands, stone base, visible openings and approximate high perimeter canopy. Municipal area way 25025766 covers 100% of this footprint."
+    }
+  }
+}

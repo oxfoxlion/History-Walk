@@ -1,0 +1,8 @@
+.free-story-prompt{position:absolute;z-index:27;bottom:110px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:.75rem;border:1px solid #bda179;border-radius:12px;padding:10px 17px;color:#59422d;background:#fff8e6;box-shadow:0 5px 22px #30261c30;font-weight:650;white-space:nowrap;cursor:pointer}
+.free-story-prompt kbd{background:#72543a;color:white;border-radius:5px;padding:3px 8px;font:600 14px ui-monospace,monospace}
+.free-story-prompt:hover{background:#f3e6cd}
+.shell:has(.entrance-prompt) .free-story-prompt,.shell:has(.historic-talk-prompt) .free-story-prompt{bottom:166px}
+.shell:has(.entrance-prompt):has(.historic-talk-prompt) .free-story-prompt{bottom:231px}
+.free-story-stack .tour-story-body{max-height:calc(100dvh - var(--header-height) - 250px)}
+@media(max-width:650px){.free-story-prompt{bottom:135px;padding:9px 13px}.shell:has(.entrance-prompt) .free-story-prompt,.shell:has(.historic-talk-prompt) .free-story-prompt{bottom:178px}.shell:has(.entrance-prompt):has(.historic-talk-prompt) .free-story-prompt{bottom:250px}.free-story-stack .tour-story-body{max-height:calc(100dvh - var(--header-height) - 235px)}}
+@media(max-height:535px) and (min-width:500px){.free-story-stack .tour-story-body{max-height:calc(100dvh - var(--header-height) - 105px)}}

@@ -1,0 +1,12 @@
+import {writeFile} from 'node:fs/promises';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const targets=await (await fetch('http://127.0.0.1:19387/json/list')).json();
+const tab=targets.find(t=>t.type==='page'&&t.url.startsWith('http://127.0.0.1:5173'));
+const w=new WebSocket(tab.webSocketDebuggerUrl); await new Promise((resolve,reject)=>{w.onopen=resolve;w.onerror=reject}); let seq=0;const pending=new Map();w.onmessage=e=>{let m=JSON.parse(e.data);let p=pending.get(m.id);if(p){pending.delete(m.id);if(m.error)p.reject(m.error);else p.resolve(m.result)}};const c=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});w.send(JSON.stringify({id,method,params}))});
+const evalJS=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+const wait=async (expr,n=60)=>{for(let i=0;i<n;i++){try{if(await evalJS(expr))return true}catch{}await sleep(1000)}throw Error('timeout '+expr)};
+const shot=async name=>{let o=await c('Page.captureScreenshot',{format:'png',fromSurface:true});await writeFile(`assets/road-edge-after-${name}.png`,Buffer.from(o.data,'base64'));console.log('shot',name,await evalJS('document.body.innerText.slice(-210)'))};
+try{await c('Page.reload',{ignoreCache:true});await wait("[...document.querySelectorAll('.map-landmark-pin')].some(e=>e.title.includes('Firenze Santa Maria Novella'))"); await evalJS("[...document.querySelectorAll('.map-landmark-pin')].find(e=>e.title.includes('Firenze Santa Maria Novella')).click()"); await sleep(13000);await shot('station');
+for(const [name,key,ms] of [['station-turn-left','q',550],['station-turn-right','e',1100]]) {await c('Input.dispatchKeyEvent',{type:'keyDown',key,code:'Key'+key.toUpperCase(),windowsVirtualKeyCode:key.toUpperCase().charCodeAt(0)});await sleep(ms);await c('Input.dispatchKeyEvent',{type:'keyUp',key,code:'Key'+key.toUpperCase(),windowsVirtualKeyCode:key.toUpperCase().charCodeAt(0)});await sleep(1200);await shot(name)}
+await c('Page.navigate',{url:'http://127.0.0.1:5173/tools/road-surface-preview.html?view=tornabuoni'});await wait('window.qa?.ready===true',90);await sleep(9000);await shot('tornabuoni'); await evalJS("window.moveRoadQA('sassetti')");await sleep(9000);await shot('sassetti');await evalJS("window.moveRoadQA('sassetti',.22)");await sleep(2500);await shot('sassetti-turn');
+}finally{try{await c('Browser.close')}catch{}w.close()}

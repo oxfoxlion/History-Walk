@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body,html{margin:0;height:100%;overflow:hidden}#host{width:100vw;height:100vh}#status{position:absolute;top:12px;left:12px;font:15px monospace;padding:9px;background:white;z-index:10}</style></head><body><div id="status">Loading actual WalkWorld</div><div id="host"></div><script type="module">
+import {WalkWorld} from '/src/game/World.ts'
+const el=document.getElementById('status');const view=new URLSearchParams(location.search).get('view')||'station'
+const sites={station:{x:-610,z:-595,tx:-650,tz:-621},stationwest:{x:-676,z:-600,tx:-635,tz:-567},tornabuoni:{x:-316,z:-128,tx:-321,tz:-215},sassetti:{x:-199,z:-76,tx:-202,tz:-153},panzani:{x:-398,z:-479,tx:-335,tz:-423}}
+let pose=null;let fps=0
+const game=new WalkWorld(document.getElementById('host'),n=>{fps=n},error=>{el.textContent='ERROR '+error},p=>{pose=p},()=>{})
+window.qaGame=game
+try{await game.init();game.setMode('walk');game.setQuality('eco');window.moveRoadQA=(name,turn=0)=>{const s=sites[name];const q=game.teleport(s.x,s.z,{yaw:Math.atan2(-(s.tx-s.x),-(s.tz-s.z))+turn,pitch:-.27,zoom:1});el.textContent='Road QA — '+view+' | '+JSON.stringify(q);window.qa={view:name,pose:q,ready:true};return q};window.moveRoadQA(view);setInterval(()=>{if(window.qa?.ready) el.textContent=`Road QA ${window.qa.view} | FPS ${fps}`},500);}catch(e){el.textContent='ERROR '+e.stack;window.qa={ready:false,error:String(e)}}
+</script></body></html>
+

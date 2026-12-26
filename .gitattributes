@@ -1,0 +1,12 @@
+# Stable line endings on Windows and Linux; binary runtime assets are exact bytes.
+* text=auto eol=lf
+*.glb -text
+*.bin -text
+*.gz -text
+*.ogg -text
+*.jpg -text
+*.jpeg -text
+*.png -text
+*.webp -text
+*.ico -text
+*.wasm -text

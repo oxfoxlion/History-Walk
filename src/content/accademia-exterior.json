@@ -1,0 +1,30 @@
+{
+  "file": "florence-accademia-exterior.glb",
+  "bytes": 688036,
+  "buildingId": "osmR1583912",
+  "entry": {
+    "x": 254.5,
+    "z": -772.8,
+    "radius": 5.5
+  },
+  "address": "Via Ricasoli 58/60, Firenze",
+  "streetSource": "https://www.openstreetmap.org/relation/1583912",
+  "entranceAddressNodes": [
+    "https://www.openstreetmap.org/node/2361894910",
+    "https://www.openstreetmap.org/node/2361901178"
+  ],
+  "sources": [
+    {
+      "title": "Museum social history, p.5 publicly available fa\u00e7ade reference",
+      "url": "https://www.galleriaaccademiafirenze.it/wp-content/uploads/2025/02/Galleria-Accademia-Fi-Social-History.pdf"
+    },
+    {
+      "title": "Official fa\u00e7ade restoration",
+      "url": "https://www.galleriaaccademiafirenze.it/news/lavori-di-restauro-della-facciata-del-museo/"
+    },
+    {
+      "title": "Official address",
+      "url": "https://www.galleriaaccademiafirenze.it/en/visit/"
+    }
+  ]
+}

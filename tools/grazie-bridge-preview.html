@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body,html{margin:0;height:100%;overflow:hidden}#host{width:100vw;height:100vh}#status{position:absolute;top:12px;left:12px;font:15px monospace;padding:9px;background:white;z-index:10}</style></head><body><div id="status">Loading actual WalkWorld</div><div id="host"></div><script type="module">
+import {WalkWorld} from '/src/game/World.ts'
+const e=document.getElementById('status');let fps=0,pose=null,name='reference'
+const game=new WalkWorld(document.getElementById('host'),n=>fps=n,err=>{e.textContent='ERROR '+err},p=>pose=p,()=>{})
+window.qaGame=game
+const sites={reference:{x:294.249478579266,z:424.8007241571322,yaw:1.348,pitch:-.045},walk:{x:292,z:417,yaw:2.8505,pitch:-.16},southbank:{x:250.1087077090051,z:486.60467886086553,yaw:-.57,pitch:-.11},northbank:{x:63.84086543112062,z:284.495379592292,yaw:-2.12,pitch:-.035}}
+window.setGrazieView=(n)=>{name=n;if(n==='side'){game.setMode('fly');game.flight.camera.position.set(163,16,387);game.flight.camera.lookAt(292,-1.5,423);game.refreshTiles(true);return}const s=sites[n];game.setMode('walk');return game.teleport(s.x,s.z,{yaw:s.yaw,pitch:s.pitch,zoom:1})}
+window.qaPose=()=>({pose,fps,model:game.scene.getObjectByName('Ponte alle Grazie • rebuilt 1957 • five spans')?.userData})
+try{await game.init();game.setQuality('eco');window.setGrazieView('reference');window.qaReady=true;setInterval(()=>{e.textContent=`Ponte alle Grazie QA | ${name} | ${fps} FPS`},500)}catch(err){e.textContent=String(err);window.qaError=String(err)}
+</script></body></html>

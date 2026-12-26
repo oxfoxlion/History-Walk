@@ -1,0 +1,90 @@
+{
+  "id": "pitti",
+  "name": "碧提宮・白色大廳（Sala Bianca）",
+  "model": "florence-pitti-interior.glb",
+  "entrance": {
+    "x": -416.385,
+    "z": 535.4,
+    "radius": 14
+  },
+  "spawn": [
+    0,
+    -2.7
+  ],
+  "exit": [
+    0,
+    -1.3
+  ],
+  "yaw": 0,
+  "floor": [
+    [
+      -6.1,
+      0.55
+    ],
+    [
+      6.1,
+      0.55
+    ],
+    [
+      6.1,
+      28.95
+    ],
+    [
+      -6.1,
+      28.95
+    ]
+  ],
+  "obstacles": [],
+  "highlights": [
+    {
+      "id": "stucco",
+      "name": "從賓客廳到新古典主舞廳",
+      "x": 0,
+      "z": -8,
+      "radius": 3.8,
+      "story": "這裡原是美第奇時期接待賓客的大廳。哈布斯堡－洛林王朝的托斯卡尼大公彼得・利奧波德命人改造為宮殿最大的舞廳。1774 至 1776 年，來自盧加諾的阿爾貝托利兄弟（Grato 與 Giocondo Albertolli）完成白色高浮雕灰泥裝飾。科林斯式壁柱、花葉紋樣與弧形門楣呼應當時新古典主義的品味；白色浮雕映襯粉紅、淺綠與淡赭色的牆面。",
+      "source": "https://www.uffizi.it/en/artworks/sala-bianca-or-sala-degli-stucchi"
+    },
+    {
+      "id": "lights",
+      "name": "1785 年的水晶燈與巴黎鏡面",
+      "x": 0,
+      "z": -14.75,
+      "radius": 3.8,
+      "story": "抬頭看看成組的水晶燈。1785 年大公宮廷購入來自利佛諾商家 Giacinto Micali 的十一盞吊燈，搭配巴黎進口鏡面，讓燈光彼此反射，構成室內華麗、整齊而明亮的視覺秩序。中央吊燈最大，周圍的較小燈具讓大廳可以舉辦盛大的宮廷活動。",
+      "source": "https://www.uffizi.it/en/artworks/sala-bianca-or-sala-degli-stucchi"
+    },
+    {
+      "id": "fashion",
+      "name": "義大利時尚登上世界舞台",
+      "x": 0,
+      "z": -23.2,
+      "radius": 4.2,
+      "story": "二戰後，這座王室舞廳迎來完全不同的用途。Giovanni Battista Giorgini 在 1951 年開始舉辦義大利時裝發表，1952 年白色大廳成為國際買家與記者注目的時裝秀舞台。此後約三十年，Pitti 的時裝展示讓義大利設計與精緻工藝在國際市場取得更高的能見度。今日它仍是文化活動的重要場地，見證宮廷空間如何被重新使用。",
+      "source": "https://www.uffizi.it/en/events/1925-1955-fashion-the-origins-of-made-in-italy"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Uffizi Galleries：Sala Bianca（室內歷史、灰泥、鏡面、十一盞吊燈）",
+      "url": "https://www.uffizi.it/en/artworks/sala-bianca-or-sala-degli-stucchi"
+    },
+    {
+      "title": "Uffizi 出版品：Pitti Palace 一樓平面圖，內頁 54–55",
+      "url": "https://shop.uffizi.it/wp-content/uploads/2022/04/9788833400075-PITTIeng_assaggio.pdf#page=9"
+    },
+    {
+      "title": "Uffizi Galleries：碧提宮歷史",
+      "url": "https://www.uffizi.it/en/pitti-palace/history"
+    },
+    {
+      "title": "Uffizi Galleries：1925–1955 義大利時裝史",
+      "url": "https://www.uffizi.it/en/events/1925-1955-fashion-the-origins-of-made-in-italy"
+    },
+    {
+      "title": "OSM：碧提宮現有地理輪廓與庭院尺度參考",
+      "url": "https://www.openstreetmap.org/relation/1637338"
+    }
+  ],
+  "accuracyNote": "本場景選擇一樓 Sala Bianca（白色大廳），並非全宮或精密測繪。13×29.5 公尺平面依官方出版的樓層示意圖及既有 OSM 主庭院尺度換算近似；高度、門窗精確位置、裝飾、家具、吊燈排列與色彩皆為依館方描述及參考照片所作原創幾何解讀，非實物複製，沒有使用建築照片貼皮。遊戲入口為廣場側入口近似，直接轉移到樓上大廳；不表示現實通行路線或開放狀態。"
+}

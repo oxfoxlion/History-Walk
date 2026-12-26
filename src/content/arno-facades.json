@@ -1,0 +1,620 @@
+{
+  "model": "florence-arno-facades.glb",
+  "description": "Individually specified Arno facade geometry, using existing surveyed footprint and LiDAR roof/eave source; modern photos and inventories guide visible front faces. No photo texture. Non-photographic/rear detail interpreted.",
+  "renderIds": [
+    "osmR1602101",
+    "osmR1605477",
+    "osmW673458440",
+    "osmW673458437",
+    "csEdiId_419",
+    "osmW496440075",
+    "osmW496440067",
+    "osmR4100898",
+    "osmW306694378",
+    "osmW487164797",
+    "osmW487164824",
+    "osmW487164811",
+    "osmW420789158",
+    "osmW420789161",
+    "osmW420789156",
+    "osmW420789160",
+    "osmW420789155",
+    "osmW420789157",
+    "osmW420789159",
+    "osmW119229724",
+    "osmR4095207",
+    "osmW306694384",
+    "osmR4095222",
+    "osmR6847930",
+    "osmW463690043",
+    "osmR6847931",
+    "osmW463690040",
+    "osmW463690039",
+    "osmW463690041",
+    "osmW477279027",
+    "osmW477279032",
+    "osmW614505326",
+    "osmW477279039",
+    "osmW477279042",
+    "osmW477279045"
+  ],
+  "buildings": [
+    {
+      "id": "osmR1602101",
+      "name": "Palazzo della Borsa / Camera di Commercio",
+      "bank": "north",
+      "paint": "e8ce91",
+      "trim": "b5a88e",
+      "floors": 3,
+      "axes": 8,
+      "style": "borsa",
+      "shutters": "none",
+      "base": "plain",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=174",
+        "https://www.fotopaises.com/foto/rio-arno-firenze-italia-408219"
+      ],
+      "evidence": "Verified three-storey yellow plaster wings, Greek temple portico, stone cornice, tall barred ground windows. Wing axis count estimated from photo."
+    },
+    {
+      "id": "osmR1605477",
+      "name": "Palazzo Alberti Malenchini",
+      "bank": "north",
+      "paint": "c9b89a",
+      "trim": "a99b81",
+      "floors": 3,
+      "axes": 7,
+      "style": "alberti",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=24",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=273"
+      ],
+      "evidence": "River front neoclassical, Benci side nine axes with rusticated ashlar and bifore, deep Florentine eaves. River-axis spacing approximate."
+    },
+    {
+      "id": "osmW673458440",
+      "name": "Hotel Balestri",
+      "bank": "north",
+      "paint": "e6e1d0",
+      "trim": "ada58e",
+      "floors": 5,
+      "axes": 6,
+      "style": "hotel",
+      "shutters": "none",
+      "base": "plain",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1404",
+        "https://www.whythebesthotels.com/en/firenze-hotel-balestri/gds-codes-hotel-balestri-florence"
+      ],
+      "evidence": "Verified five stories, six river axes, stone-framed ground arches, thin gray belts, top arched recesses and cream plaster."
+    },
+    {
+      "id": "osmW673458437",
+      "name": "Oratorio di Santa Maria delle Grazie",
+      "bank": "north",
+      "paint": "d7bd70",
+      "trim": "9f967e",
+      "floors": 2,
+      "axes": 5,
+      "style": "oratorio",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=273",
+        "https://umanesimi.blogspot.com/2017/11/le-grazie-del-ponte-alle-grazie.html"
+      ],
+      "evidence": "Verified yellow front, five upper shutters, alternating blind and open ground arches and central triangular portal."
+    },
+    {
+      "id": "csEdiId_419",
+      "name": "Palazzo Castellani / Museo Galileo and adjacent municipal block",
+      "bank": "north",
+      "paint": "d9c6a0",
+      "trim": "a58e6a",
+      "floors": 4,
+      "axes": 5,
+      "style": "galileo",
+      "shutters": "none",
+      "base": "stone",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=316",
+        "https://www.metalocus.es/en/news/museo-galileos-monumental-sundial-restored-thanks-officine-panerai"
+      ],
+      "evidence": "Museum occupies river-end of existing municipal polygon; stone ground rustica, three upper tiers including roof loggia. Other block edges approximate, not claimed museum."
+    },
+    {
+      "id": "osmW496440075",
+      "name": "Piazza dei Giudici west-side shop house",
+      "bank": "north",
+      "paint": "d8c3a1",
+      "trim": "a8957a",
+      "floors": 5,
+      "axes": 3,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://www.metalocus.es/en/news/museo-galileos-monumental-sundial-restored-thanks-officine-panerai"
+      ],
+      "evidence": "Mapped footprint and level count; photo indicates restrained cream row. Exact openings unverified."
+    },
+    {
+      "id": "osmW496440067",
+      "name": "Piazza dei Giudici east-side shop house",
+      "bank": "north",
+      "paint": "e4d3b6",
+      "trim": "b3a38e",
+      "floors": 4,
+      "axes": 3,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.metalocus.es/en/news/museo-galileos-monumental-sundial-restored-thanks-officine-panerai"
+      ],
+      "evidence": "Mapped footprint, estimated floors and trim. Photo supports cream color, individual windows approximate."
+    },
+    {
+      "id": "osmR4100898",
+      "name": "Palazzo Bardi-Tempi (east bridge approach)",
+      "bank": "north",
+      "paint": "ddd3bc",
+      "trim": "b3a28a",
+      "floors": 4,
+      "axes": 5,
+      "style": "pediment",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2256",
+        "https://commons.wikimedia.org/wiki/File:Lungarno_delle_grazie,_palazzo_bombicci_pontelli.JPG"
+      ],
+      "evidence": "Named mapped palazzo, near bridge; facade rhythm interpreted from nearby panorama, not measured."
+    },
+    {
+      "id": "osmW306694378",
+      "name": "Palazzo Tempi",
+      "bank": "south",
+      "paint": "d5ae52",
+      "trim": "b19b75",
+      "floors": 5,
+      "axes": 8,
+      "style": "tempi",
+      "shutters": "none",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=611",
+        "https://go.liontravel.com/zh-tw/attraction/toscana-palazzo_tempi%2C_florence-q3890970"
+      ],
+      "evidence": "Verified ochre plaster, broad rusticated base; alternating triangular and segmental pediments, smaller attic windows, prominent sills."
+    },
+    {
+      "id": "osmW487164797",
+      "name": "Via dei Bardi 35 / Costa dei Magnoli",
+      "bank": "south",
+      "paint": "ddcdb3",
+      "trim": "a99d89",
+      "floors": 6,
+      "axes": 3,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Mapped 6 levels and local street/photo row; exact individual window pattern approximate."
+    },
+    {
+      "id": "osmW487164824",
+      "name": "Via dei Bardi 33 / Costa dei Magnoli",
+      "bank": "south",
+      "paint": "ddc780",
+      "trim": "a99071",
+      "floors": 6,
+      "axes": 3,
+      "style": "balcony",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Estimated warm ochre, tall narrow shutter bays, occasional metal balconies from river panorama."
+    },
+    {
+      "id": "osmW487164811",
+      "name": "Via dei Bardi 31 (gelato shop frontage)",
+      "bank": "south",
+      "paint": "e7d2a9",
+      "trim": "b09a78",
+      "floors": 4,
+      "axes": 7,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Mapped 4 floors; cream-ochre facade rhythm and shutter proportions estimated from panorama."
+    },
+    {
+      "id": "osmW420789158",
+      "name": "Lungarno Torrigiani 35",
+      "bank": "south",
+      "paint": "e8d5a5",
+      "trim": "ac9877",
+      "floors": 5,
+      "axes": 4,
+      "style": "arcade",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "River row with five tiers, arched ground and small balcony rails, approximate matching of bays."
+    },
+    {
+      "id": "osmW420789161",
+      "name": "Lungarno Torrigiani 33B",
+      "bank": "south",
+      "paint": "d9b868",
+      "trim": "a58b70",
+      "floors": 5,
+      "axes": 1,
+      "style": "plain",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Narrow mapped infill facade, independently specified one axis and ochre paint; details approximate."
+    },
+    {
+      "id": "osmW420789156",
+      "name": "Lungarno Torrigiani 31–33",
+      "bank": "south",
+      "paint": "ddd9c9",
+      "trim": "b0aa98",
+      "floors": 6,
+      "axes": 5,
+      "style": "arcade",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1833",
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Inventory verifies six storeys and five axes. Photo white stone trim, upper floor arches and tall stacked rhythm."
+    },
+    {
+      "id": "osmW420789160",
+      "name": "Via dei Bardi 40 / Lungarno Torrigiani narrow frontage",
+      "bank": "south",
+      "paint": "e6d5b4",
+      "trim": "b4a183",
+      "floors": 5,
+      "axes": 2,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Mapped narrow frontage and estimated five tiers; adjacent pale palette and framed shutters interpreted."
+    },
+    {
+      "id": "osmW420789155",
+      "name": "Via dei Bardi 38–40 narrow frontage",
+      "bank": "south",
+      "paint": "e0c8a5",
+      "trim": "ae9979",
+      "floors": 5,
+      "axes": 2,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Mapped narrow frontage, interpreted facade with stone sills and light plaster."
+    },
+    {
+      "id": "osmW420789157",
+      "name": "Lungarno Torrigiani 29",
+      "bank": "south",
+      "paint": "d7d3c2",
+      "trim": "ada690",
+      "floors": 4,
+      "axes": 6,
+      "style": "arcade",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Photographic row suggests pale 4-storey facade, arches at lower tiers and gray shutter bands; axes approximate."
+    },
+    {
+      "id": "osmW420789159",
+      "name": "Lungarno Torrigiani 27",
+      "bank": "south",
+      "paint": "e3bc54",
+      "trim": "b3a17d",
+      "floors": 2,
+      "axes": 7,
+      "style": "lowarc",
+      "shutters": "green",
+      "base": "rustic",
+      "sources": [
+        "https://www.associazionedimorestoricheitaliane.it/evento-dimora/390276/?lan=it&prov=firenze&tab=toscana",
+        "https://www.pensalibero.it/torrigiani-firenze-ora-la-giustizia-del-nulla-irriverente/"
+      ],
+      "evidence": "Verified low two-storey mustard wing west of pink Capponi; ground blind arches, upper shutters, cornice."
+    },
+    {
+      "id": "osmW119229724",
+      "name": "Capponi west adjoining tower volume",
+      "bank": "south",
+      "paint": "bf9c78",
+      "trim": "a18b70",
+      "floors": 5,
+      "axes": 1,
+      "style": "tower",
+      "shutters": "gray",
+      "base": "stone",
+      "sources": [
+        "https://www.associazionedimorestoricheitaliane.it/evento-dimora/390276/?lan=it&prov=firenze&tab=toscana",
+        "https://www.gpapartners.com/en/portfolio-item/consolidation-of-lungarno-torrigiani/"
+      ],
+      "evidence": "Photo includes taller plain sandstone tower-like wing adjoining Capponi; sparse openings."
+    },
+    {
+      "id": "osmR4095207",
+      "name": "Palazzo Capponi alle Rovinate",
+      "bank": "south",
+      "paint": "bd805e",
+      "trim": "c38e69",
+      "floors": 3,
+      "axes": 5,
+      "style": "capponi",
+      "shutters": "none",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=512",
+        "https://www.associazionedimorestoricheitaliane.it/evento-dimora/390276/?lan=it&prov=firenze&tab=toscana",
+        "https://www.gpapartners.com/en/portfolio-item/consolidation-of-lungarno-torrigiani/"
+      ],
+      "evidence": "Verified terracotta-colored rear neoclassical facade: 5 central arches each storey, upper arched surrounds, terrace balustrade."
+    },
+    {
+      "id": "osmW306694384",
+      "name": "Chiesa evangelica luterana",
+      "bank": "south",
+      "paint": "e4c38b",
+      "trim": "b18c63",
+      "floors": 2,
+      "axes": 3,
+      "style": "gothic",
+      "shutters": "none",
+      "base": "stone",
+      "sources": [
+        "https://www.risorgimentofirenze.it/il-lungarno-torrigiani/",
+        "https://www.gpapartners.com/en/portfolio-item/consolidation-of-lungarno-torrigiani/"
+      ],
+      "evidence": "Neo-Gothic church within riverside garden; pointed windows approximate."
+    },
+    {
+      "id": "osmR4095222",
+      "name": "Palazzo Torrigiani Del Nero",
+      "bank": "south",
+      "paint": "d6b16d",
+      "trim": "9e8c6c",
+      "floors": 4,
+      "axes": 6,
+      "style": "torrigiani",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=504",
+        "https://commons.wikimedia.org/wiki/File:Palazzo_Torrigiani_Del_Nero,_firenze,_01.JPG",
+        "https://www.gpapartners.com/en/portfolio-item/consolidation-of-lungarno-torrigiani/"
+      ],
+      "evidence": "Four-story body, documented arched shutters, stone quoins, covered terrace on river side."
+    },
+    {
+      "id": "osmR6847930",
+      "name": "Via dei Bardi 54–60 riverfront",
+      "bank": "south",
+      "paint": "c8a477",
+      "trim": "ad9671",
+      "floors": 7,
+      "axes": 5,
+      "style": "balcony",
+      "shutters": "green",
+      "base": "rustic",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg",
+        "https://toflorence.com/river-dream-apartment/"
+      ],
+      "evidence": "Mapped seven floors, narrow waterfront bays. Warm plaster and mixed shutters from panorama; exact façade unverified."
+    },
+    {
+      "id": "osmW463690043",
+      "name": "Via dei Bardi 52 riverfront infill",
+      "bank": "south",
+      "paint": "d8c3a0",
+      "trim": "a99a83",
+      "floors": 7,
+      "axes": 1,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Mapped very narrow building; one vertical front axis is approximate."
+    },
+    {
+      "id": "osmR6847931",
+      "name": "Via dei Bardi Golden View riverfront",
+      "bank": "south",
+      "paint": "dbc69a",
+      "trim": "b5a48a",
+      "floors": 7,
+      "axes": 6,
+      "style": "balcony",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg",
+        "https://toflorence.com/river-dream-apartment/"
+      ],
+      "evidence": "Mapped seven levels; interpreted wide restaurant glazing at base, varied balconies, shutters."
+    },
+    {
+      "id": "osmW463690040",
+      "name": "Via dei Bardi 48 narrow waterfront tower",
+      "bank": "south",
+      "paint": "d8d1bf",
+      "trim": "a29d8a",
+      "floors": 9,
+      "axes": 3,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Mapped nine floors; narrow taller pale building. Exact bay allocation illustrative."
+    },
+    {
+      "id": "osmW463690039",
+      "name": "Via dei Bardi 50–52 waterfront",
+      "bank": "south",
+      "paint": "d2a86d",
+      "trim": "a78a61",
+      "floors": 7,
+      "axes": 3,
+      "style": "balcony",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Mapped seven floors, warm ochre, river-facing small projecting balconies interpreted from panorama."
+    },
+    {
+      "id": "osmW463690041",
+      "name": "Via dei Bardi 46–48 waterfront",
+      "bank": "south",
+      "paint": "e2c9a1",
+      "trim": "aa997c",
+      "floors": 7,
+      "axes": 4,
+      "style": "arcade",
+      "shutters": "gray",
+      "base": "rustic",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Mapped seven floors; pale color and taller shop-floor windows approximate."
+    },
+    {
+      "id": "osmW477279027",
+      "name": "Lungarno Archibusieri, north-side block 1",
+      "bank": "north",
+      "paint": "e2c791",
+      "trim": "b5a284",
+      "floors": 6,
+      "axes": 4,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Existing corridor retained. North-side upper facade approximate using aerial/photo ribbon and mapped six floors."
+    },
+    {
+      "id": "osmW477279032",
+      "name": "Lungarno Archibusieri, north-side block 2",
+      "bank": "north",
+      "paint": "d8c5a9",
+      "trim": "b2a18b",
+      "floors": 6,
+      "axes": 3,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Existing corridor retained; six floors and beige plaster, approximate distinct facade."
+    },
+    {
+      "id": "osmW614505326",
+      "name": "Lungarno Archibusieri, taller north-side block",
+      "bank": "north",
+      "paint": "e1d2ac",
+      "trim": "aaa18d",
+      "floors": 8,
+      "axes": 5,
+      "style": "arcade",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Mapped eight floors, cream plaster, upper shuttered windows; approximate."
+    },
+    {
+      "id": "osmW477279039",
+      "name": "Lungarno Archibusieri north-side block 4",
+      "bank": "north",
+      "paint": "c9ac79",
+      "trim": "a89372",
+      "floors": 6,
+      "axes": 4,
+      "style": "balcony",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Existing corridor preserved; ochre and individual shutter/rail geometry approximate."
+    },
+    {
+      "id": "osmW477279042",
+      "name": "Lungarno Archibusieri north-side block 5",
+      "bank": "north",
+      "paint": "e3d6bc",
+      "trim": "b6a893",
+      "floors": 6,
+      "axes": 4,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Six mapped floors, light facade, approximate window details."
+    },
+    {
+      "id": "osmW477279045",
+      "name": "Lungarno Archibusieri north-side narrow block",
+      "bank": "north",
+      "paint": "d7bd91",
+      "trim": "a79173",
+      "floors": 5,
+      "axes": 2,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:View_of_the_Ponte_Vecchio_and_Arno_river_from_the_Uffizi_Gallery._Florence,_Italy.jpg"
+      ],
+      "evidence": "Five mapped floors; shutters and restrained stone trim approximate."
+    }
+  ]
+}

@@ -1,0 +1,1140 @@
+{
+  "roof": {
+    "file": "florence-city-roofs.glb",
+    "bytes": 10613344,
+    "triangles": 315828
+  },
+  "tiles": [
+    {
+      "file": "florence-tile--6--4.glb",
+      "bytes": 9804,
+      "triangles": 575,
+      "bounds": [
+        -1100,
+        -700,
+        -1036.499,
+        -644.696
+      ]
+    },
+    {
+      "file": "florence-tile--6--3.glb",
+      "bytes": 153212,
+      "triangles": 10841,
+      "bounds": [
+        -1100,
+        -700,
+        -913.308,
+        -390.114
+      ]
+    },
+    {
+      "file": "florence-tile--6--2.glb",
+      "bytes": 411472,
+      "triangles": 23601,
+      "bounds": [
+        -1100,
+        -425.446,
+        -981.437,
+        -191.214
+      ]
+    },
+    {
+      "file": "florence-tile--6--1.glb",
+      "bytes": 486484,
+      "triangles": 29580,
+      "bounds": [
+        -1100,
+        -207.299,
+        -994.041,
+        4.491
+      ]
+    },
+    {
+      "file": "florence-tile--6-0.glb",
+      "bytes": 269584,
+      "triangles": 16801,
+      "bounds": [
+        -1100,
+        -12.657,
+        -992.167,
+        128.737
+      ]
+    },
+    {
+      "file": "florence-tile--6-1.glb",
+      "bytes": 174344,
+      "triangles": 10067,
+      "bounds": [
+        -1081.69,
+        295.669,
+        -972.617,
+        407.582
+      ]
+    },
+    {
+      "file": "florence-tile--6-2.glb",
+      "bytes": 461220,
+      "triangles": 28684,
+      "bounds": [
+        -1100,
+        369.225,
+        -980.202,
+        608.227
+      ]
+    },
+    {
+      "file": "florence-tile--6-3.glb",
+      "bytes": 179540,
+      "triangles": 10908,
+      "bounds": [
+        -1100,
+        584.09,
+        -960.983,
+        860.435
+      ]
+    },
+    {
+      "file": "florence-tile--6-4.glb",
+      "bytes": 143628,
+      "triangles": 8643,
+      "bounds": [
+        -1100,
+        791.079,
+        -999.926,
+        1012.826
+      ]
+    },
+    {
+      "file": "florence-tile--6-5.glb",
+      "bytes": 211472,
+      "triangles": 13022,
+      "bounds": [
+        -1100,
+        986.039,
+        -971.734,
+        1221.955
+      ]
+    },
+    {
+      "file": "florence-tile--6-6.glb",
+      "bytes": 120860,
+      "triangles": 7869,
+      "bounds": [
+        -1100,
+        1187.097,
+        -992.433,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--5--4.glb",
+      "bytes": 198024,
+      "triangles": 11340,
+      "bounds": [
+        -990.378,
+        -700,
+        -780.934,
+        -580.98
+      ]
+    },
+    {
+      "file": "florence-tile--5--3.glb",
+      "bytes": 724476,
+      "triangles": 41415,
+      "bounds": [
+        -1013.073,
+        -609.945,
+        -793.153,
+        -386.011
+      ]
+    },
+    {
+      "file": "florence-tile--5--2.glb",
+      "bytes": 571152,
+      "triangles": 32620,
+      "bounds": [
+        -1007.206,
+        -422.171,
+        -790.381,
+        -184.347
+      ]
+    },
+    {
+      "file": "florence-tile--5--1.glb",
+      "bytes": 864624,
+      "triangles": 49987,
+      "bounds": [
+        -1010.595,
+        -206.832,
+        -781.033,
+        20.759
+      ]
+    },
+    {
+      "file": "florence-tile--5-0.glb",
+      "bytes": 89380,
+      "triangles": 5217,
+      "bounds": [
+        -1012.48,
+        -0.188,
+        -931.653,
+        81.641
+      ]
+    },
+    {
+      "file": "florence-tile--5-1.glb",
+      "bytes": 1073340,
+      "triangles": 61491,
+      "bounds": [
+        -995.576,
+        202.756,
+        -777.645,
+        410.875
+      ]
+    },
+    {
+      "file": "florence-tile--5-2.glb",
+      "bytes": 804832,
+      "triangles": 45640,
+      "bounds": [
+        -1010.706,
+        365.016,
+        -785.758,
+        626.974
+      ]
+    },
+    {
+      "file": "florence-tile--5-3.glb",
+      "bytes": 420800,
+      "triangles": 23933,
+      "bounds": [
+        -1016.812,
+        563.714,
+        -779.056,
+        778.147
+      ]
+    },
+    {
+      "file": "florence-tile--5-4.glb",
+      "bytes": 394796,
+      "triangles": 22814,
+      "bounds": [
+        -1018.801,
+        806.371,
+        -800.785,
+        1007.003
+      ]
+    },
+    {
+      "file": "florence-tile--5-5.glb",
+      "bytes": 658064,
+      "triangles": 38609,
+      "bounds": [
+        -1024.787,
+        982.322,
+        -812.087,
+        1206.986
+      ]
+    },
+    {
+      "file": "florence-tile--5-6.glb",
+      "bytes": 162084,
+      "triangles": 9977,
+      "bounds": [
+        -1011.049,
+        1161.604,
+        -851.158,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--4--4.glb",
+      "bytes": 769184,
+      "triangles": 44728,
+      "bounds": [
+        -823.454,
+        -700,
+        -583.649,
+        -592.81
+      ]
+    },
+    {
+      "file": "florence-tile--4--3.glb",
+      "bytes": 1134620,
+      "triangles": 65198,
+      "bounds": [
+        -833.286,
+        -614.43,
+        -582.077,
+        -384.162
+      ]
+    },
+    {
+      "file": "florence-tile--4--2.glb",
+      "bytes": 963584,
+      "triangles": 55003,
+      "bounds": [
+        -813.566,
+        -414.089,
+        -551.302,
+        -182.904
+      ]
+    },
+    {
+      "file": "florence-tile--4--1.glb",
+      "bytes": 761456,
+      "triangles": 45087,
+      "bounds": [
+        -837.128,
+        -211.39,
+        -583.835,
+        -18.556
+      ]
+    },
+    {
+      "file": "florence-tile--4-0.glb",
+      "bytes": 393696,
+      "triangles": 22621,
+      "bounds": [
+        -785.493,
+        83.576,
+        -575.275,
+        220.058
+      ]
+    },
+    {
+      "file": "florence-tile--4-1.glb",
+      "bytes": 774720,
+      "triangles": 44165,
+      "bounds": [
+        -846.758,
+        174.198,
+        -584.632,
+        415.368
+      ]
+    },
+    {
+      "file": "florence-tile--4-2.glb",
+      "bytes": 1081924,
+      "triangles": 57905,
+      "bounds": [
+        -810.03,
+        382.821,
+        -517.325,
+        611.479
+      ]
+    },
+    {
+      "file": "florence-tile--4-3.glb",
+      "bytes": 305624,
+      "triangles": 15893,
+      "bounds": [
+        -806.896,
+        567.882,
+        -677.618,
+        745.159
+      ]
+    },
+    {
+      "file": "florence-tile--4-4.glb",
+      "bytes": 163212,
+      "triangles": 9595,
+      "bounds": [
+        -808.058,
+        798.346,
+        -538.652,
+        999.616
+      ]
+    },
+    {
+      "file": "florence-tile--4-5.glb",
+      "bytes": 210648,
+      "triangles": 12880,
+      "bounds": [
+        -736.899,
+        975.596,
+        -539.576,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--4-6.glb",
+      "bytes": 20044,
+      "triangles": 1156,
+      "bounds": [
+        -678.882,
+        1176.572,
+        -609.323,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--3--4.glb",
+      "bytes": 256492,
+      "triangles": 14833,
+      "bounds": [
+        -612.957,
+        -665.834,
+        -473.083,
+        -587.38
+      ]
+    },
+    {
+      "file": "florence-tile--3--3.glb",
+      "bytes": 1632460,
+      "triangles": 84684,
+      "bounds": [
+        -609.736,
+        -620.365,
+        -398.702,
+        -386.922
+      ]
+    },
+    {
+      "file": "florence-tile--3--2.glb",
+      "bytes": 1534656,
+      "triangles": 87466,
+      "bounds": [
+        -597.334,
+        -412.185,
+        -390.856,
+        -190.08
+      ]
+    },
+    {
+      "file": "florence-tile--3--1.glb",
+      "bytes": 392548,
+      "triangles": 22577,
+      "bounds": [
+        -612.157,
+        -212.74,
+        -403.067,
+        19.375
+      ]
+    },
+    {
+      "file": "florence-tile--3-0.glb",
+      "bytes": 1510452,
+      "triangles": 87660,
+      "bounds": [
+        -601.491,
+        -18.501,
+        -363.991,
+        209.183
+      ]
+    },
+    {
+      "file": "florence-tile--3-1.glb",
+      "bytes": 1429264,
+      "triangles": 81397,
+      "bounds": [
+        -626.797,
+        186.967,
+        -389.986,
+        402.944
+      ]
+    },
+    {
+      "file": "florence-tile--3-2.glb",
+      "bytes": 316208,
+      "triangles": 18032,
+      "bounds": [
+        -611.09,
+        383.992,
+        -376.389,
+        590.131
+      ]
+    },
+    {
+      "file": "florence-tile--3-3.glb",
+      "bytes": 1096288,
+      "triangles": 51721,
+      "bounds": [
+        -518.65,
+        561.839,
+        -391.07,
+        839.321
+      ]
+    },
+    {
+      "file": "florence-tile--3-4.glb",
+      "bytes": 601856,
+      "triangles": 35528,
+      "bounds": [
+        -628.631,
+        763.642,
+        -365.643,
+        1105.62
+      ]
+    },
+    {
+      "file": "florence-tile--3-5.glb",
+      "bytes": 47568,
+      "triangles": 2698,
+      "bounds": [
+        -569.897,
+        1014.367,
+        -477.611,
+        1211.459
+      ]
+    },
+    {
+      "file": "florence-tile--3-6.glb",
+      "bytes": 252860,
+      "triangles": 16040,
+      "bounds": [
+        -622.215,
+        1187.363,
+        -321.662,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--2--4.glb",
+      "bytes": 40780,
+      "triangles": 2342,
+      "bounds": [
+        -390.41,
+        -700,
+        -201.05,
+        -612.164
+      ]
+    },
+    {
+      "file": "florence-tile--2--3.glb",
+      "bytes": 653276,
+      "triangles": 31075,
+      "bounds": [
+        -413.223,
+        -509.114,
+        -184.289,
+        -378.903
+      ]
+    },
+    {
+      "file": "florence-tile--2--2.glb",
+      "bytes": 2030908,
+      "triangles": 117313,
+      "bounds": [
+        -419.705,
+        -418.329,
+        -182.155,
+        -174.154
+      ]
+    },
+    {
+      "file": "florence-tile--2--1.glb",
+      "bytes": 1235832,
+      "triangles": 71792,
+      "bounds": [
+        -413.21,
+        -147.879,
+        -195.641,
+        24.422
+      ]
+    },
+    {
+      "file": "florence-tile--2-0.glb",
+      "bytes": 1359920,
+      "triangles": 81387,
+      "bounds": [
+        -403.355,
+        -8.649,
+        -202.611,
+        235.218
+      ]
+    },
+    {
+      "file": "florence-tile--2-1.glb",
+      "bytes": 1667236,
+      "triangles": 99763,
+      "bounds": [
+        -408.389,
+        187.447,
+        -205.097,
+        408.445
+      ]
+    },
+    {
+      "file": "florence-tile--2-2.glb",
+      "bytes": 1347208,
+      "triangles": 77573,
+      "bounds": [
+        -428.026,
+        393.147,
+        -185.284,
+        627.357
+      ]
+    },
+    {
+      "file": "florence-tile--2-3.glb",
+      "bytes": 1211608,
+      "triangles": 64591,
+      "bounds": [
+        -427.86,
+        585.055,
+        -185.836,
+        811.129
+      ]
+    },
+    {
+      "file": "florence-tile--2-4.glb",
+      "bytes": 786052,
+      "triangles": 45567,
+      "bounds": [
+        -413.227,
+        782.179,
+        -172.714,
+        1014.086
+      ]
+    },
+    {
+      "file": "florence-tile--2-5.glb",
+      "bytes": 662320,
+      "triangles": 40041,
+      "bounds": [
+        -401.326,
+        987.705,
+        -183.181,
+        1212.393
+      ]
+    },
+    {
+      "file": "florence-tile--2-6.glb",
+      "bytes": 88844,
+      "triangles": 5641,
+      "bounds": [
+        -283.759,
+        1157.639,
+        -197.447,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile--1--4.glb",
+      "bytes": 52680,
+      "triangles": 3243,
+      "bounds": [
+        -131.809,
+        -700,
+        5.481,
+        -615.231
+      ]
+    },
+    {
+      "file": "florence-tile--1--3.glb",
+      "bytes": 745864,
+      "triangles": 43239,
+      "bounds": [
+        -183.146,
+        -600.143,
+        28.483,
+        -386.839
+      ]
+    },
+    {
+      "file": "florence-tile--1--2.glb",
+      "bytes": 575952,
+      "triangles": 33778,
+      "bounds": [
+        -210.746,
+        -411.289,
+        2.742,
+        -190.414
+      ]
+    },
+    {
+      "file": "florence-tile--1--1.glb",
+      "bytes": 1793524,
+      "triangles": 103528,
+      "bounds": [
+        -210.575,
+        -207.808,
+        4.867,
+        8.643
+      ]
+    },
+    {
+      "file": "florence-tile--1-0.glb",
+      "bytes": 1316744,
+      "triangles": 76659,
+      "bounds": [
+        -199.025,
+        -6.278,
+        -1.636,
+        232.645
+      ]
+    },
+    {
+      "file": "florence-tile--1-1.glb",
+      "bytes": 1336912,
+      "triangles": 82397,
+      "bounds": [
+        -208.857,
+        195.649,
+        -0.821,
+        405.831
+      ]
+    },
+    {
+      "file": "florence-tile--1-2.glb",
+      "bytes": 843048,
+      "triangles": 49651,
+      "bounds": [
+        -216.164,
+        375.389,
+        23.09,
+        618.532
+      ]
+    },
+    {
+      "file": "florence-tile--1-3.glb",
+      "bytes": 1386820,
+      "triangles": 73435,
+      "bounds": [
+        -237.402,
+        586.142,
+        17.49,
+        839.497
+      ]
+    },
+    {
+      "file": "florence-tile--1-4.glb",
+      "bytes": 808972,
+      "triangles": 46885,
+      "bounds": [
+        -213.658,
+        781.163,
+        23.824,
+        1043.108
+      ]
+    },
+    {
+      "file": "florence-tile--1-5.glb",
+      "bytes": 545888,
+      "triangles": 33394,
+      "bounds": [
+        -207.835,
+        989.056,
+        22.79,
+        1212.869
+      ]
+    },
+    {
+      "file": "florence-tile--1-6.glb",
+      "bytes": 317056,
+      "triangles": 20691,
+      "bounds": [
+        -208.743,
+        1180.448,
+        13.51,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile-0--4.glb",
+      "bytes": 170796,
+      "triangles": 10239,
+      "bounds": [
+        -28.914,
+        -700,
+        107.8,
+        -581.643
+      ]
+    },
+    {
+      "file": "florence-tile-0--3.glb",
+      "bytes": 679044,
+      "triangles": 39202,
+      "bounds": [
+        -17.13,
+        -608.597,
+        212.186,
+        -391.164
+      ]
+    },
+    {
+      "file": "florence-tile-0--2.glb",
+      "bytes": 305844,
+      "triangles": 16911,
+      "bounds": [
+        -5.171,
+        -406.352,
+        207.804,
+        -189.105
+      ]
+    },
+    {
+      "file": "florence-tile-0--1.glb",
+      "bytes": 761768,
+      "triangles": 39007,
+      "bounds": [
+        -43.195,
+        -265.132,
+        212.189,
+        9.957
+      ]
+    },
+    {
+      "file": "florence-tile-0-0.glb",
+      "bytes": 1606648,
+      "triangles": 97240,
+      "bounds": [
+        6.248,
+        -9.435,
+        209.945,
+        208.632
+      ]
+    },
+    {
+      "file": "florence-tile-0-1.glb",
+      "bytes": 1220824,
+      "triangles": 66994,
+      "bounds": [
+        6.858,
+        193.554,
+        205.46,
+        412.589
+      ]
+    },
+    {
+      "file": "florence-tile-0-2.glb",
+      "bytes": 1063880,
+      "triangles": 62610,
+      "bounds": [
+        -20.32,
+        384.923,
+        218.838,
+        623.977
+      ]
+    },
+    {
+      "file": "florence-tile-0-3.glb",
+      "bytes": 932692,
+      "triangles": 54785,
+      "bounds": [
+        -11.829,
+        591.665,
+        221.302,
+        809.678
+      ]
+    },
+    {
+      "file": "florence-tile-0-4.glb",
+      "bytes": 701796,
+      "triangles": 41411,
+      "bounds": [
+        -11.064,
+        786.487,
+        224.837,
+        1011.04
+      ]
+    },
+    {
+      "file": "florence-tile-0-5.glb",
+      "bytes": 828160,
+      "triangles": 49608,
+      "bounds": [
+        -10.174,
+        980.973,
+        210.872,
+        1220.668
+      ]
+    },
+    {
+      "file": "florence-tile-0-6.glb",
+      "bytes": 205632,
+      "triangles": 13510,
+      "bounds": [
+        -6.028,
+        1190.602,
+        209.832,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile-1--4.glb",
+      "bytes": 444416,
+      "triangles": 26935,
+      "bounds": [
+        212.321,
+        -668.019,
+        420.805,
+        -585.95
+      ]
+    },
+    {
+      "file": "florence-tile-1--3.glb",
+      "bytes": 445724,
+      "triangles": 27175,
+      "bounds": [
+        188.473,
+        -607.194,
+        408.055,
+        -491.9
+      ]
+    },
+    {
+      "file": "florence-tile-1--2.glb",
+      "bytes": 1007784,
+      "triangles": 58544,
+      "bounds": [
+        187.476,
+        -350.237,
+        411.187,
+        -187.396
+      ]
+    },
+    {
+      "file": "florence-tile-1--1.glb",
+      "bytes": 2003120,
+      "triangles": 116381,
+      "bounds": [
+        188.658,
+        -212.934,
+        413.43,
+        9.957
+      ]
+    },
+    {
+      "file": "florence-tile-1-0.glb",
+      "bytes": 1690472,
+      "triangles": 105646,
+      "bounds": [
+        206.32,
+        -7.519,
+        413.055,
+        220.415
+      ]
+    },
+    {
+      "file": "florence-tile-1-1.glb",
+      "bytes": 539104,
+      "triangles": 30671,
+      "bounds": [
+        178.883,
+        185.092,
+        419.011,
+        410.374
+      ]
+    },
+    {
+      "file": "florence-tile-1-2.glb",
+      "bytes": 736880,
+      "triangles": 41813,
+      "bounds": [
+        196.486,
+        297.779,
+        489.707,
+        608.456
+      ]
+    },
+    {
+      "file": "florence-tile-1-3.glb",
+      "bytes": 1029980,
+      "triangles": 57860,
+      "bounds": [
+        178.165,
+        564.995,
+        412.325,
+        840.94
+      ]
+    },
+    {
+      "file": "florence-tile-1-4.glb",
+      "bytes": 538720,
+      "triangles": 28702,
+      "bounds": [
+        180.154,
+        791.707,
+        443.688,
+        1026.046
+      ]
+    },
+    {
+      "file": "florence-tile-1-5.glb",
+      "bytes": 751164,
+      "triangles": 45158,
+      "bounds": [
+        179.986,
+        948.923,
+        422.4,
+        1214.062
+      ]
+    },
+    {
+      "file": "florence-tile-1-6.glb",
+      "bytes": 343460,
+      "triangles": 22321,
+      "bounds": [
+        193.861,
+        1188.365,
+        406.762,
+        1250
+      ]
+    },
+    {
+      "file": "florence-tile-2--4.glb",
+      "bytes": 526952,
+      "triangles": 31526,
+      "bounds": [
+        400.573,
+        -700,
+        600,
+        -597.821
+      ]
+    },
+    {
+      "file": "florence-tile-2--3.glb",
+      "bytes": 299644,
+      "triangles": 18366,
+      "bounds": [
+        402.984,
+        -618.33,
+        600,
+        -529.546
+      ]
+    },
+    {
+      "file": "florence-tile-2--2.glb",
+      "bytes": 836640,
+      "triangles": 49681,
+      "bounds": [
+        385.188,
+        -360.292,
+        600,
+        -164.784
+      ]
+    },
+    {
+      "file": "florence-tile-2--1.glb",
+      "bytes": 1138984,
+      "triangles": 66463,
+      "bounds": [
+        392.802,
+        -208.69,
+        600,
+        25.904
+      ]
+    },
+    {
+      "file": "florence-tile-2-0.glb",
+      "bytes": 1557216,
+      "triangles": 93244,
+      "bounds": [
+        383.213,
+        -25.503,
+        600,
+        208.391
+      ]
+    },
+    {
+      "file": "florence-tile-2-1.glb",
+      "bytes": 924588,
+      "triangles": 54195,
+      "bounds": [
+        382.791,
+        184.163,
+        600,
+        427.324
+      ]
+    },
+    {
+      "file": "florence-tile-2-2.glb",
+      "bytes": 660616,
+      "triangles": 38849,
+      "bounds": [
+        349.556,
+        386.577,
+        600,
+        614.087
+      ]
+    },
+    {
+      "file": "florence-tile-2-3.glb",
+      "bytes": 472888,
+      "triangles": 28136,
+      "bounds": [
+        375.941,
+        542.443,
+        600,
+        834.733
+      ]
+    },
+    {
+      "file": "florence-tile-2-4.glb",
+      "bytes": 342596,
+      "triangles": 19749,
+      "bounds": [
+        349.137,
+        766.013,
+        600,
+        1088.8
+      ]
+    },
+    {
+      "file": "florence-tile-2-5.glb",
+      "bytes": 854620,
+      "triangles": 51620,
+      "bounds": [
+        386.601,
+        956.405,
+        600,
+        1222.097
+      ]
+    },
+    {
+      "file": "florence-tile-2-6.glb",
+      "bytes": 325812,
+      "triangles": 21385,
+      "bounds": [
+        401.611,
+        1185.792,
+        600,
+        1250
+      ]
+    }
+  ],
+  "buildingCount": 5560,
+  "meshoptPrecisionBits": 24,
+  "facadeReplacementCount": 34,
+  "removedFalseGardenPolygons": 2,
+  "botanicalResidualCorrection": {
+    "building": "residual-csEdiId_184",
+    "removedAreaM2": 21528.521927852817,
+    "retainedAreaM2": 1534.7791392867648
+  },
+  "landmarkFrontageCount": 33,
+  "botanicalPublicEntrance": {
+    "building": "osmW155516379",
+    "passageLengthM": 12.487389468740322,
+    "removedCollisionAreaM2": 38.7026,
+    "source": "https://www.openstreetmap.org/way/1393272374"
+  },
+  "sanLorenzoExteriorTrim": {
+    "replaceIds": [
+      "osmW599900778",
+      "osmW24883267"
+    ],
+    "objects": {
+      "florence-city-roofs.glb": {
+        "before": 316472,
+        "triangles": 315828,
+        "removed": {
+          "osmW599900778": 456,
+          "osmW24883267": 188
+        },
+        "bytes": 10613344
+      },
+      "florence-tile--1-2.glb": {
+        "before": 59376,
+        "triangles": 49651,
+        "removed": {
+          "osmW24883267": 2422,
+          "osmW599900778": 2262
+        },
+        "bytes": 843048
+      }
+    }
+  }
+}

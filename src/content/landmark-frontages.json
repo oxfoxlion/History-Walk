@@ -1,0 +1,1090 @@
+{
+  "description": "First-wave source-guided street-facing elevations; only these exact edges replaced. OSM and municipal position/height/roof preserved, unverified windows and side/back geometry explicitly approximate. No photos as textures.",
+  "buildings": [
+    {
+      "id": "osmW114220146",
+      "zone": "duomo",
+      "name": "Palazzo dei Canonici (central)",
+      "paint": "d4ab72",
+      "trim": "a59a85",
+      "floors": 4,
+      "axes": 9,
+      "style": "canonici",
+      "shutters": "none",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            79.533,
+            282.962
+          ],
+          "b": [
+            114.438,
+            283.068
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1326",
+        "https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/0900376814"
+      ],
+      "evidence": "Verified Baccani design, 9 axes, ground arcade, two raised rectangular window rows plus small mezzanine, central ionic portico and balcony with two representative seated statue silhouettes. Exact sculptural details simplified."
+    },
+    {
+      "id": "osmR1594403",
+      "zone": "duomo",
+      "name": "Palazzo dei Canonici (west)",
+      "paint": "d4b07f",
+      "trim": "aa9b80",
+      "floors": 4,
+      "axes": 9,
+      "style": "canonici_plain",
+      "shutters": "none",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            38.929,
+            283.056
+          ],
+          "b": [
+            73.851,
+            282.829
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1534",
+        "https://commons.wikimedia.org/wiki/File:Palazzo_dei_Canonici_view.JPG"
+      ],
+      "evidence": "Matching 9-axis Baccani complex; no false central balcony/statues. Upper square attic windows, warm ochre plaster and rusticated ground."
+    },
+    {
+      "id": "osmW114220149",
+      "zone": "duomo",
+      "name": "Arciconfraternita della Misericordia 18–20",
+      "paint": "e4dbc3",
+      "trim": "9e998a",
+      "floors": 5,
+      "axes": 7,
+      "style": "misericordia",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            6.859,
+            283.827
+          ],
+          "b": [
+            36.97,
+            283.113
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1327"
+      ],
+      "evidence": "1826 reconfirmed remodelling; white/beige plaster, darker stone frames, doorway with Oratorio inscription, clock and commemorative plaque. Seven window axes and exact clock dimensions approximate."
+    },
+    {
+      "id": "osmW166821304",
+      "zone": "duomo",
+      "name": "Loggia del Bigallo",
+      "paint": "d8c8ab",
+      "trim": "c8beb3",
+      "floors": 3,
+      "axes": 3,
+      "style": "bigallo",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            -18.182,
+            305.119
+          ],
+          "b": [
+            -0.821,
+            306.47
+          ]
+        },
+        {
+          "a": [
+            -0.821,
+            306.47
+          ],
+          "b": [
+            -1.072,
+            300.306
+          ],
+          "axes": 1
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1321",
+        "https://commons.wikimedia.org/wiki/Category:Loggia_del_Bigallo"
+      ],
+      "evidence": "Gothic decorative multicolor arches, infilled and open-appearing loggia recesses, bifore and figures; no new entrance/collision implied. Colored marble divisions approximate."
+    },
+    {
+      "id": "osmW307129121",
+      "zone": "signoria",
+      "name": "Palazzo Uguccioni",
+      "paint": "a98b60",
+      "trim": "977f5e",
+      "floors": 3,
+      "axes": 3,
+      "style": "uguccioni",
+      "shutters": "none",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            99.17,
+            -9.888
+          ],
+          "b": [
+            82.416,
+            -9.022
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=400",
+        "https://commons.wikimedia.org/wiki/File:Piazza_della_signoria_7,_palazzo_uguccioni,_01.jpg"
+      ],
+      "evidence": "Verified three prominent stone-clad axes; 3 arched doors; paired Ionic and Corinthian columns, curved and triangular pediments; central bust interpreted, not scan."
+    },
+    {
+      "id": "osmW307129123",
+      "zone": "signoria",
+      "name": "Palazzo Assicurazioni Generali",
+      "paint": "b7ab91",
+      "trim": "968a75",
+      "floors": 5,
+      "axes": 9,
+      "style": "generali",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            -3.557,
+            -20.668
+          ],
+          "b": [
+            -6.295,
+            -58.223
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=398",
+        "https://florence-on-line.com/piazzas/piazza-della-signoria.html"
+      ],
+      "evidence": "Nine-axis stone ashlar facade, ground shop arches, upper paired round-headed bifore, attic square windows, broad dark bracketed timber eaves."
+    },
+    {
+      "id": "osmW307129120",
+      "zone": "signoria",
+      "name": "Ex Tribunale della Mercanzia",
+      "paint": "ae9e81",
+      "trim": "a18f70",
+      "floors": 4,
+      "axes": 7,
+      "style": "mercanzia",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            110.986,
+            -49.481
+          ],
+          "b": [
+            123.211,
+            -16.925
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=399"
+      ],
+      "evidence": "Medieval stone filaretto courses, arched doors/rows, twenty-one guild shield pattern and Christ relief represented with original simplified shields; exact symbols not replicated."
+    },
+    {
+      "id": "osmW464134782",
+      "zone": "signoria",
+      "name": "Palazzo Guidacci",
+      "paint": "d7c4a1",
+      "trim": "a69474",
+      "floors": 5,
+      "axes": 4,
+      "style": "guidacci",
+      "shutters": "green",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            45.014,
+            -5.306
+          ],
+          "b": [
+            32.927,
+            -5.424
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=419"
+      ],
+      "evidence": "5 floors 4 axes, rusticated ground arches and pillars surviving; plaster upper levels. Paint approximate from broad references."
+    },
+    {
+      "id": "osmR4088927",
+      "zone": "market",
+      "name": "Casamento loggiato Panicale",
+      "paint": "ddd6c5",
+      "trim": "a29b8c",
+      "floors": 4,
+      "axes": 15,
+      "style": "market_arcade",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -185.84,
+            785.55
+          ],
+          "b": [
+            -245.46,
+            744.05
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1734",
+        "https://www.palazzospinelli.org/architetture/scheda.asp?ID=2478",
+        "https://commons.wikimedia.org/wiki/Category:Loggia_of_the_San_Lorenzo_Market_(west)"
+      ],
+      "evidence": "1870s documented 15 Doric semicircular arches aligned to upper windows; stone gray arch and cream wall, deep timber eaves. Recessed shopfront representation; existing collision retained."
+    },
+    {
+      "id": "osmR4088928",
+      "zone": "market",
+      "name": "Casamento loggiato Sant’Antonino",
+      "paint": "e1dace",
+      "trim": "9e998a",
+      "floors": 4,
+      "axes": 15,
+      "style": "market_arcade",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -183.63,
+            656.71
+          ],
+          "b": [
+            -154.59,
+            677.33
+          ],
+          "axes": 7
+        },
+        {
+          "a": [
+            -154.59,
+            677.33
+          ],
+          "b": [
+            -124.8,
+            698.48
+          ],
+          "axes": 8
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2992",
+        "https://commons.wikimedia.org/wiki/File:Via_sant'antonino_34-36-38,_casamento_del_loggiato_del_mercato_di_san_lorenzo.jpg"
+      ],
+      "evidence": "15 ground Doric arch modules across 72m, three upper levels of gray-framed rectangular windows, restrained color/deep wooden eave. Modules assigned 7+8 to mapped edges."
+    },
+    {
+      "id": "osmW479772369",
+      "zone": "market",
+      "name": "Piazza Mercato Centrale 12",
+      "paint": "e8d3a0",
+      "trim": "aa9d82",
+      "floors": 4,
+      "axes": 2,
+      "style": "market_house",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -154.26,
+            769.91
+          ],
+          "b": [
+            -158.72,
+            773.04
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:Piazza_del_mercato_centrale_12,_casa_01.jpg",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2450"
+      ],
+      "evidence": "Photo 4 stories, 2 axes, dark green shutters, segmental and straight pediments, deep wooden eaves, left narrow arched portal and right retail opening."
+    },
+    {
+      "id": "osmW479772356",
+      "zone": "market",
+      "name": "Piazza Mercato Centrale 15",
+      "paint": "d9c498",
+      "trim": "a59880",
+      "floors": 3,
+      "axes": 1,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -139.73,
+            759.71
+          ],
+          "b": [
+            -143.1,
+            762.09
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Piazza_del_Mercato_Centrale",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2450"
+      ],
+      "evidence": "Mapped civic address and narrow width; facade palette and openings approximate in visible street row."
+    },
+    {
+      "id": "osmW479772383",
+      "zone": "market",
+      "name": "Piazza Mercato Centrale 16",
+      "paint": "e8d7b2",
+      "trim": "b3a58d",
+      "floors": 4,
+      "axes": 2,
+      "style": "pediment",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -133.68,
+            755.47
+          ],
+          "b": [
+            -139.73,
+            759.71
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Piazza_del_Mercato_Centrale",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2450"
+      ],
+      "evidence": "Mapped civic address and width; distinct cream palette, small shop surround and horizontal lintels approximated from row."
+    },
+    {
+      "id": "osmW479772387",
+      "zone": "market",
+      "name": "Piazza Mercato Centrale 22 (Cellini birthplace block)",
+      "paint": "c6ad7e",
+      "trim": "a69272",
+      "floors": 4,
+      "axes": 3,
+      "style": "arcade",
+      "shutters": "gray",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            -105.35,
+            735.6
+          ],
+          "b": [
+            -112.5,
+            740.62
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=783",
+        "https://commons.wikimedia.org/wiki/Category:Piazza_del_Mercato_Centrale"
+      ],
+      "evidence": "Inventory 4 storeys/5 axes for wider historic house; GIS edge is only 8.7m, so show 3 representative bays rather than assert complete 5-axis plan."
+    },
+    {
+      "id": "osmW479772380",
+      "zone": "market",
+      "name": "Piazza Mercato Centrale 23",
+      "paint": "e2ceac",
+      "trim": "b5a58a",
+      "floors": 4,
+      "axes": 2,
+      "style": "plain",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -91.92,
+            726.2
+          ],
+          "b": [
+            -97.75,
+            730.29
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1652",
+        "https://commons.wikimedia.org/wiki/Category:Piazza_del_Mercato_Centrale"
+      ],
+      "evidence": "Historically combined narrow house, current pattern and splays approximate."
+    },
+    {
+      "id": "osmW112765931",
+      "zone": "smn",
+      "name": "Palazzo INA Assitalia",
+      "paint": "a58c73",
+      "trim": "d8ccb4",
+      "floors": 5,
+      "axes": 12,
+      "style": "ina",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            -461.6,
+            658.69
+          ],
+          "b": [
+            -475.81,
+            703.26
+          ]
+        },
+        {
+          "a": [
+            -480.08,
+            715.02
+          ],
+          "b": [
+            -491.21,
+            750.23
+          ]
+        },
+        {
+          "a": [
+            -498.16,
+            772.2
+          ],
+          "b": [
+            -512.99,
+            816.17
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=3218",
+        "https://commons.wikimedia.org/wiki/File:Piazza_della_Stazione_in_Florence_5.JPG",
+        "https://commons.wikimedia.org/wiki/Category:Palazzo_Ina_Assitalia_(Florence)"
+      ],
+      "evidence": "1935–40, three broad 12-axis sections, pietraforte ashlar, travertine tall combined arch window surrounds and small balustraded balconies, street shops, upper small windows/deep eaves. Existing intervening connectors remain."
+    },
+    {
+      "id": "osmR12213234",
+      "zone": "smn",
+      "name": "Station west hotel façade",
+      "paint": "d9d2c1",
+      "trim": "b0a18b",
+      "floors": 6,
+      "axes": 10,
+      "style": "hotel",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -677.62,
+            624.92
+          ],
+          "b": [
+            -680.49,
+            581.53
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Piazza_della_Stazione_(Florence)"
+      ],
+      "evidence": "OSM six levels and mapped station-facing block; neutral colors and axes interpreted from station views; no verified individual business claimed."
+    },
+    {
+      "id": "osmR1615373",
+      "zone": "smn",
+      "name": "Ex monastero della Santissima Concezione",
+      "paint": "dbc8a5",
+      "trim": "aa9677",
+      "floors": 3,
+      "axes": 19,
+      "style": "monastery",
+      "shutters": "green",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            -623.27,
+            560.07
+          ],
+          "b": [
+            -540.28,
+            557.8
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Piazza_della_Stazione_(Florence)"
+      ],
+      "evidence": "Mapped historic monastery block frontage, representative restrained long wall and arch openings; exact facade rhythm unverified."
+    },
+    {
+      "id": "osmW482073489",
+      "zone": "accademia",
+      "name": "Via Ricasoli 53",
+      "paint": "e8d8b9",
+      "trim": "b1a390",
+      "floors": 4,
+      "axes": 2,
+      "style": "plain",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            262.72,
+            794.02
+          ],
+          "b": [
+            259.92,
+            788.69
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Via_Ricasoli_(Florence)"
+      ],
+      "evidence": "Verified address and narrow mapped street frontage; 4 levels and warm plaster approximate, not exact elevation."
+    },
+    {
+      "id": "osmR7098262",
+      "zone": "accademia",
+      "name": "Via Ricasoli 55",
+      "paint": "d6b784",
+      "trim": "a28e70",
+      "floors": 4,
+      "axes": 4,
+      "style": "pediment",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            268.37,
+            804.1
+          ],
+          "b": [
+            262.72,
+            794.02
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Via_Ricasoli_(Florence)"
+      ],
+      "evidence": "Verified address, independent warm ochre plaster, restrained stone openings and shop frame approximate."
+    },
+    {
+      "id": "osmW482073484",
+      "zone": "accademia",
+      "name": "Via Ricasoli 57 / 59 / 61 hospital houses",
+      "paint": "e4d2ab",
+      "trim": "aa967b",
+      "floors": 5,
+      "axes": 2,
+      "style": "hospital",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            276.35,
+            819.79
+          ],
+          "b": [
+            268.37,
+            804.1
+          ],
+          "units": [
+            {
+              "name": "61",
+              "paint": "d8b579",
+              "floors": 5,
+              "axes": 2,
+              "style": "hospital",
+              "shutters": "gray"
+            },
+            {
+              "name": "59",
+              "paint": "e5d5bb",
+              "floors": 5,
+              "axes": 2,
+              "style": "hospital",
+              "shutters": "green"
+            },
+            {
+              "name": "57",
+              "paint": "dfc49a",
+              "floors": 4,
+              "axes": 2,
+              "style": "hospital",
+              "shutters": "green"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2103",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2104",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2105",
+        "https://commons.wikimedia.org/wiki/File:Via_ricasoli_57,_casa_dello_spedale_di_san_matteo,_01.jpg"
+      ],
+      "evidence": "Three separate historic hospital-house facade units on one merged polygon, documented 57=4 floors 2 axes and 59=5 floors 2 axes; round Gothic M/S medallion and simplified shields. Color approximate."
+    },
+    {
+      "id": "osmW482073463",
+      "zone": "accademia",
+      "name": "Via Ricasoli opposite gallery entrance",
+      "paint": "d9c09a",
+      "trim": "ae9b81",
+      "floors": 4,
+      "axes": 6,
+      "style": "shopfront",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            254.24,
+            777.87
+          ],
+          "b": [
+            243.1,
+            756.65
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Via_Ricasoli_(Florence)"
+      ],
+      "evidence": "Mapped apartment/shop frontage directly facing gallery; broadly matched street palette, multiple front bays and shop glazing; not independently named."
+    },
+    {
+      "id": "osmW95537272",
+      "zone": "orsanmichele",
+      "name": "Palazzo dell’Arte della Lana",
+      "paint": "aaa18a",
+      "trim": "84775f",
+      "floors": 4,
+      "axes": 3,
+      "style": "lana",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            -45.591,
+            67.653
+          ],
+          "b": [
+            -45.647,
+            77.111
+          ]
+        },
+        {
+          "a": [
+            -44.943,
+            78.453
+          ],
+          "b": [
+            -45.36,
+            82.532
+          ],
+          "axes": 1
+        },
+        {
+          "a": [
+            -45.36,
+            82.532
+          ],
+          "b": [
+            -49.116,
+            85.575
+          ],
+          "axes": 1
+        },
+        {
+          "a": [
+            -41.619,
+            64.96
+          ],
+          "b": [
+            -41.919,
+            67.687
+          ],
+          "axes": 1
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=373",
+        "https://commons.wikimedia.org/wiki/Category:Palazzo_dell%27Arte_della_Lana"
+      ],
+      "evidence": "Medieval exposed stone, carved timber projecting eaves and bracket rhythm, stylized hanging street shrine toward Orsanmichele corner. Existing footbridge/roof retained; not added as historical access."
+    },
+    {
+      "id": "osmW234429576",
+      "zone": "orsanmichele",
+      "name": "San Carlo dei Lombardi",
+      "paint": "ad9977",
+      "trim": "938d7d",
+      "floors": 2,
+      "axes": 1,
+      "style": "gothicchurch",
+      "shutters": "none",
+      "base": "stone",
+      "fronts": [
+        {
+          "a": [
+            7.12,
+            61.93
+          ],
+          "b": [
+            7.56,
+            74.14
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/File:San_Carlo_dei_Lombardi.JPG",
+        "https://www.firenzepatrimoniomondiale.it/wp-content/uploads/2015/12/AB-PiazzaSignoria.pdf#page=36"
+      ],
+      "evidence": "Verified single-axis exposed pietraforte church facade with pointed portal, circular rose, triangular gable/corbel band. No collision or opening claim."
+    },
+    {
+      "id": "osmR7752954",
+      "zone": "orsanmichele",
+      "name": "Palazzo Calzaiuoli 3",
+      "paint": "e5d9bf",
+      "trim": "aa9f88",
+      "floors": 5,
+      "axes": 9,
+      "style": "shopfront",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -1.791,
+            129.468
+          ],
+          "b": [
+            -2.6,
+            91.766
+          ]
+        },
+        {
+          "a": [
+            -2.6,
+            91.766
+          ],
+          "b": [
+            -15.582,
+            92.268
+          ],
+          "axes": 3
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=1208",
+        "https://commons.wikimedia.org/wiki/File:Via_dei_Calzaiuoli_3_angolo_via_di_orsanmichele,_palazzo,_portale_02_grata_metallica_1.jpg"
+      ],
+      "evidence": "5 floors/9 axes verified on east; restrained 1840s neoclassical, old shops at corner, pale plaster and gray cornices approximate."
+    },
+    {
+      "id": "osmR9572898",
+      "zone": "pitti",
+      "name": "Casa Mazzei 12 / adjoining no.11 frontage",
+      "paint": "d7c7ac",
+      "trim": "aa9b80",
+      "floors": 4,
+      "axes": 4,
+      "style": "plain",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -466.48,
+            -496.93
+          ],
+          "b": [
+            -451.92,
+            -485.83
+          ],
+          "units": [
+            {
+              "name": "11",
+              "paint": "d8bd8f",
+              "axes": 3,
+              "floors": 4,
+              "style": "plain"
+            },
+            {
+              "name": "12",
+              "paint": "e2d3b9",
+              "axes": 4,
+              "floors": 4,
+              "style": "market_house"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=550",
+        "https://commons.wikimedia.org/wiki/Category:Piazza_Pitti_(Florence)"
+      ],
+      "evidence": "No.12 inventory 3 floors plus mezzanine, 4 axes; adjacent frontage 11 interpreted from merged polygon. Address division approximate."
+    },
+    {
+      "id": "osmW483437554",
+      "zone": "pitti",
+      "name": "Palazzo Pitti Laparelli, no.13",
+      "paint": "c9a16e",
+      "trim": "a78967",
+      "floors": 4,
+      "axes": 6,
+      "style": "laparelli",
+      "shutters": "green",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            -451.92,
+            -485.83
+          ],
+          "b": [
+            -436.04,
+            -472.25
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Palazzo_Laparelli_Pitti",
+        "https://speaqi.com/qr/firenze-oltrarnopalazzopittilaparelli"
+      ],
+      "evidence": "Distinct projecting stone corner quoins, arched entrance, two-window balcony and Pitti shield; number of windows approximate."
+    },
+    {
+      "id": "osmW482075082",
+      "zone": "pitti",
+      "name": "Casa Ichino, no.14",
+      "paint": "ddcda8",
+      "trim": "aaa18a",
+      "floors": 4,
+      "axes": 4,
+      "style": "ichino",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -434.71,
+            -471.58
+          ],
+          "b": [
+            -423.26,
+            -466.08
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Casa_Ichino",
+        "https://www.theflorentine.net/2023/05/03/love-courage-piazza-pitti-anna-maria-ichino/"
+      ],
+      "evidence": "Actual pale yellow plaster, four-axis dark shutters, two square retail doors and one tall gray voussoir framed arch, plaque. Detail approx."
+    },
+    {
+      "id": "osmW306692126",
+      "zone": "pitti",
+      "name": "Palazzo Temple Leader, no.15 portion",
+      "paint": "cbb988",
+      "trim": "a5987e",
+      "floors": 3,
+      "axes": 7,
+      "style": "temple",
+      "shutters": "gray",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            -423.26,
+            -466.08
+          ],
+          "b": [
+            -403.71,
+            -454.61
+          ],
+          "groundAxes": 4
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=566",
+        "https://commons.wikimedia.org/wiki/Category:Palazzo_Temple_Leader",
+        "https://www.lamartinelladifirenze.it/francesca-rulli-insegna-come-diventare-fashionisti-consapevoli/"
+      ],
+      "evidence": "Actual broad rusticated ground arch bays, round-window stone surrounds, simple rectangular top shutters and timber eave; 7 of historic 9 upper axes allocated to mapped long part. Existing altana/roof geometry not rebuilt."
+    },
+    {
+      "id": "osmW482075072",
+      "zone": "pitti",
+      "name": "Palazzo Temple Leader, no.16 mapped narrow portion",
+      "paint": "cbb988",
+      "trim": "a5987e",
+      "floors": 3,
+      "axes": 2,
+      "style": "temple",
+      "shutters": "gray",
+      "base": "rustic",
+      "fronts": [
+        {
+          "a": [
+            -403.71,
+            -454.61
+          ],
+          "b": [
+            -398.7,
+            -451.14
+          ],
+          "groundAxes": 1
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=566",
+        "https://commons.wikimedia.org/wiki/Category:Palazzo_Temple_Leader"
+      ],
+      "evidence": "Continuation of Temple Leader frontage; 2 of 9 upper axes and one ground arch allocated to short GIS part. Same paint and arch design, original roof retained."
+    },
+    {
+      "id": "osmW482075076",
+      "zone": "pitti",
+      "name": "Palazzo dal Pozzo Toscanelli 17–19",
+      "paint": "d9ba72",
+      "trim": "b3a17e",
+      "floors": 5,
+      "axes": 11,
+      "style": "toscanelli",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -398.7,
+            -451.14
+          ],
+          "b": [
+            -378.98,
+            -435.31
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=551",
+        "https://brunelleschi.imss.fi.it/itineraries/place/PalazzoPozzoToscanelli.html"
+      ],
+      "evidence": "Verified yellow lime plaster, 11 axes, 4 floors plus raised body, broad decorative eaves and individual window surrounds. Historic plaque; exact upper offsets approximate."
+    },
+    {
+      "id": "osmR7098287",
+      "zone": "pitti",
+      "name": "Piazza Pitti 20",
+      "paint": "d5c2a5",
+      "trim": "ae9b7e",
+      "floors": 4,
+      "axes": 5,
+      "style": "pediment",
+      "shutters": "gray",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -378.98,
+            -435.31
+          ],
+          "b": [
+            -367.96,
+            -426.45
+          ]
+        }
+      ],
+      "sources": [
+        "https://commons.wikimedia.org/wiki/Category:Piazza_Pitti_(Florence)",
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=2496"
+      ],
+      "evidence": "Verified address by OSM, cream front with separate lintel treatment representative of adjoining row; specific windows not individually documented."
+    },
+    {
+      "id": "osmR7098288",
+      "zone": "pitti",
+      "name": "Casa Fabiani 21–22",
+      "paint": "e1d1af",
+      "trim": "b5a58b",
+      "floors": 4,
+      "axes": 6,
+      "style": "plain",
+      "shutters": "green",
+      "base": "plain",
+      "fronts": [
+        {
+          "a": [
+            -367.96,
+            -426.45
+          ],
+          "b": [
+            -354.57,
+            -414.16
+          ]
+        }
+      ],
+      "sources": [
+        "https://www.palazzospinelli.org/architetture/stampa.asp?ID=632",
+        "https://commons.wikimedia.org/wiki/Category:Piazza_Pitti_(Florence)"
+      ],
+      "evidence": "Inventory verifies 4 stories / 6 axes, stone entrance and old ashlar at corner; restrained plaster facade, plaque at extreme right."
+    }
+  ]
+}

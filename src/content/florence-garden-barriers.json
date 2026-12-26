@@ -1,0 +1,229 @@
+{
+  "lines": [
+    {
+      "style": "parapet",
+      "source": "OSM way 473825741 + Uffizi bastion + Palazzo Spinelli enclosure photographs; height/profile approximate",
+      "width": 0.48,
+      "height": 0.96,
+      "inferred": true,
+      "points": [
+        [
+          -207.542,
+          917.538
+        ],
+        [
+          -200.793,
+          928.209
+        ]
+      ]
+    },
+    {
+      "style": "parapet",
+      "source": "OSM way 473825741 + Uffizi bastion + Palazzo Spinelli enclosure photographs; height/profile approximate",
+      "width": 0.48,
+      "height": 0.96,
+      "inferred": true,
+      "points": [
+        [
+          -200.793,
+          928.209
+        ],
+        [
+          -247.109,
+          962.725
+        ]
+      ]
+    },
+    {
+      "style": "parapet",
+      "source": "OSM way 473825741 + Uffizi bastion + Palazzo Spinelli enclosure photographs; height/profile approximate",
+      "width": 0.48,
+      "height": 0.96,
+      "inferred": true,
+      "points": [
+        [
+          -247.109,
+          962.725
+        ],
+        [
+          -269.094,
+          933.69
+        ]
+      ]
+    },
+    {
+      "style": "wall",
+      "source": "OSM way 119943564",
+      "width": 0.6,
+      "height": 1.25,
+      "inferred": false,
+      "points": [
+        [
+          -569.724,
+          1027.632
+        ],
+        [
+          -557.678,
+          1025.027
+        ],
+        [
+          -514.287,
+          1015.023
+        ],
+        [
+          -468.144,
+          1003.722
+        ],
+        [
+          -460.151,
+          1001.982
+        ],
+        [
+          -385.659,
+          986.832
+        ],
+        [
+          -364.1,
+          978.31
+        ],
+        [
+          -352.637,
+          974.13
+        ],
+        [
+          -269.094,
+          933.69
+        ]
+      ]
+    },
+    {
+      "style": "fence",
+      "source": "OSM way 781628029",
+      "width": 0.15,
+      "height": 1.35,
+      "inferred": false,
+      "points": [
+        [
+          -940.181,
+          1079.082
+        ],
+        [
+          -828.332,
+          1096.914
+        ],
+        [
+          -773.589,
+          1078.924
+        ],
+        [
+          -744.636,
+          1069.413
+        ]
+      ]
+    },
+    {
+      "style": "fence",
+      "source": "OSM way 1382048846",
+      "width": 0.15,
+      "height": 1.35,
+      "inferred": false,
+      "points": [
+        [
+          -744.636,
+          1069.413
+        ],
+        [
+          -626.375,
+          1041.296
+        ]
+      ]
+    },
+    {
+      "style": "fence",
+      "source": "OSM way 1382048846",
+      "width": 0.15,
+      "height": 1.35,
+      "inferred": false,
+      "points": [
+        [
+          -622.295,
+          1040.352
+        ],
+        [
+          -621.152,
+          1040.099
+        ]
+      ]
+    },
+    {
+      "style": "wall",
+      "source": "OSM way 1558637634",
+      "width": 0.6,
+      "height": 1.25,
+      "inferred": false,
+      "points": [
+        [
+          -1035.588,
+          1064.448
+        ],
+        [
+          -1030.465,
+          1065.343
+        ],
+        [
+          -1022.166,
+          1066.719
+        ]
+      ]
+    },
+    {
+      "style": "wall",
+      "source": "OSM way 1558637634",
+      "width": 0.6,
+      "height": 1.25,
+      "inferred": false,
+      "points": [
+        [
+          -1018.704,
+          1067.237
+        ],
+        [
+          -1017.463,
+          1067.403
+        ],
+        [
+          -995.755,
+          1070.716
+        ]
+      ]
+    },
+    {
+      "style": "wall",
+      "source": "OSM way 1558637634",
+      "width": 0.6,
+      "height": 1.25,
+      "inferred": false,
+      "points": [
+        [
+          -991.661,
+          1071.243
+        ],
+        [
+          -984.122,
+          1072.08
+        ],
+        [
+          -940.181,
+          1079.082
+        ]
+      ]
+    }
+  ],
+  "sources": [
+    "https://www.uffizi.it/opere/palazzina-e-bastione-del-cavaliere",
+    "https://www.palazzospinelli.org/architetture/scheda.asp?ID=1850&offset=1500",
+    "https://www.consiglio.regione.toscana.it/upload/crt/eventi/Homes_Boboli%20Cat%20Rid.pdf#page=12",
+    "https://commons.wikimedia.org/wiki/File:Florence,_view_from_Giardino_di_Boboli.jpg"
+  ],
+  "notes": "Mapped wall/fence positions; Cavaliere parapet inferred from public documented enclosing bastion/terrace and OSM boundary (not surveyed parapet). Heights and wall profiles approximate. Preserve mapped pedestrian intersections."
+}

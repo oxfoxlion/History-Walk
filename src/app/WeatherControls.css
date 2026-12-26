@@ -1,0 +1,20 @@
+.weather-control{position:relative;margin-left:auto;flex:none;z-index:8}
+.weather-trigger{height:36px;display:flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid #d1c0a0;border-radius:9px;background:#f9efd9;color:#755941;box-shadow:0 2px 6px #654f2920;font-size:12px;font-variant-numeric:tabular-nums}
+.weather-icon{font-size:20px;line-height:1;color:#946a3d}.weather-chevron{font-size:15px;line-height:1}
+.weather-popover{position:absolute;right:0;top:calc(100% + 17px);width:min(298px,calc(100vw - 20px));background:#fcf7edf8;border:1px solid #d4c2a1;padding:14px;border-radius:12px;box-shadow:0 10px 32px #392d2344;color:#6b503a;font-size:12px;touch-action:auto;max-height:calc(100dvh - var(--header-height) - 24px);overflow:auto}
+.weather-heading{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:14px}.weather-heading button{background:transparent;color:#80654e;font-size:20px;padding:0 5px;line-height:1}
+.weather-label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:650;margin:12px 0 6px}.weather-label span,.weather-label output{color:#987347;font-variant-numeric:tabular-nums}
+.weather-options,.weather-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.weather-options button,.weather-presets button,.weather-bottom button{background:#f7eddb;color:#765940;border:1px solid #d4c4aa;border-radius:7px;padding:6px 2px;white-space:nowrap;font-size:11px}
+.weather-options button{display:grid;gap:5px;place-items:center}.weather-options span{font-size:21px;line-height:1}
+.weather-options button[aria-pressed=true],.weather-presets button[aria-pressed=true]{background:#795843;color:#fff8eb;border-color:#795843}
+.weather-popover input[type=range]{width:100%;margin:0;accent-color:#96704d;cursor:pointer}
+.weather-presets{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}.weather-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:15px}.weather-bottom label{display:flex;align-items:center;gap:4px;white-space:nowrap}.weather-bottom input{accent-color:#795843}.weather-bottom button{padding:6px 8px}
+.weather-note{font-size:11px;line-height:1.5;color:#89755e;margin:12px 0 0}
+@media(max-width:650px){.weather-trigger{height:30px;padding:3px 7px;gap:4px;font-size:11px}.weather-icon{font-size:18px}.weather-chevron{display:none}.weather-popover{top:calc(100% + 12px)}}
+
+@media(max-width:420px){.brand .tour-header-badge{display:none}.weather-trigger{padding-inline:6px}}
+/* In wide layouts, leave the guide's right-hand story panel readable while
+   settings are open. Narrow screens retain the temporary, dismissible popover. */
+@media(min-width:900px){.shell:has(.indoor-free-story) .weather-popover{right:calc(min(320px,36vw) + 10px)}}
+@media(min-width:950px){.shell:has(.tour-stack) .weather-popover{right:365px}}

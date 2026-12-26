@@ -1,0 +1,51 @@
+{
+  "buildingIds": [
+    "csEdiId_277",
+    "csEdiId_235",
+    "csEdiId_419",
+    "csEdiId_278",
+    "csEdiId_401",
+    "osmW477279033",
+    "osmLoggia43284457",
+    "csEdiId_216"
+  ],
+  "file": "florence-historic-landmarks.glb",
+  "features": {
+    "csEdiId_277": "Palazzo Vecchio",
+    "csEdiId_235": "Orsanmichele",
+    "csEdiId_419": "Uffizi neighboring municipal east blocks",
+    "csEdiId_278": "Uffizi neighboring municipal west blocks",
+    "csEdiId_401": "Uffizi neighboring municipal north blocks",
+    "osmW477279033": "Galleria degli Uffizi actual OSM footprint",
+    "osmLoggia43284457": "Loggia dei Lanzi",
+    "csEdiId_216": "Palazzo Strozzi and adjacent block"
+  },
+  "vecchioPortal": {
+    "osmEntrance": [
+      57.807,
+      92.312
+    ],
+    "portalCenter": [
+      58.8679,
+      92.5052
+    ],
+    "approach": [
+      54.3423,
+      91.6811
+    ],
+    "yaw": -1.75092711,
+    "facesCut": 34,
+    "openingWidthM": 3.04,
+    "depthM": 3.55,
+    "glbBytes": 1460604,
+    "triangles": 93954,
+    "sources": [
+      "https://www.openstreetmap.org/node/2292273576",
+      "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini/museo-di-palazzo-vecchio",
+      "https://firenzecard.it/en/museum/palazzo-vecchio-museum",
+      "https://www.visittuscany.com/export/shared/make/documenti/palazzo-vecchio-firenze-en.pdf#page=3",
+      "https://www.comune.torino.it/pass/xmoduli/turismo2007/GUIDE_TURISTICHE/firenze.pdf#page=11"
+    ],
+    "accuracy": "Original open arch, 3.55m vestibule, representative wood leaves, six documented entry steps, blue/gold heraldic frontispiece; dimensions approximate, not survey. Main portal opens representative Salone scene."
+  }
+}

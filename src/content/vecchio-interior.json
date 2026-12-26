@@ -1,0 +1,151 @@
+{
+  "id": "signoria",
+  "name": "舊宮・五百人大廳",
+  "italian": "Palazzo Vecchio – Salone dei Cinquecento",
+  "model": "florence-palazzo-vecchio-interior.glb",
+  "entrance": {
+    "x": 54.3423,
+    "z": 91.6811,
+    "radius": 5
+  },
+  "spawn": [
+    0,
+    23
+  ],
+  "exit": [
+    0,
+    24.5
+  ],
+  "yaw": 0,
+  "floor": [
+    [
+      -11.15,
+      -26.2
+    ],
+    [
+      11.15,
+      -26.2
+    ],
+    [
+      11.15,
+      21
+    ],
+    [
+      -11.15,
+      21
+    ]
+  ],
+  "obstacles": [
+    {
+      "x": -9.7,
+      "z": 18.5,
+      "radius": 1.42
+    },
+    {
+      "x": -9.7,
+      "z": 7.6,
+      "radius": 1.42
+    },
+    {
+      "x": -9.7,
+      "z": -7.6,
+      "radius": 1.42
+    },
+    {
+      "x": -9.7,
+      "z": -18.5,
+      "radius": 1.42
+    },
+    {
+      "x": 9.7,
+      "z": 18.5,
+      "radius": 1.42
+    },
+    {
+      "x": 9.7,
+      "z": 7.6,
+      "radius": 1.42
+    },
+    {
+      "x": 9.7,
+      "z": -7.6,
+      "radius": 1.42
+    },
+    {
+      "x": 9.7,
+      "z": -18.5,
+      "radius": 1.42
+    }
+  ],
+  "highlights": [
+    {
+      "id": "vecchio-republic",
+      "name": "大議會的誕生",
+      "x": 0,
+      "z": 16,
+      "radius": 3,
+      "story": "想像現在不是美第奇家族的宮殿，而是1494年佛羅倫斯驅逐美第奇後的共和國。修士薩佛納羅拉推動改革，由西蒙尼・德爾・波拉尤奧洛（綽號 Cronaca）興建能容納大型議會的會議廳。議會成員逾千，分組輪流集會，因此留下「五百人大廳」的稱呼。這座空間最初象徵的是公民政治，不是君主權力。1865年佛羅倫斯成為義大利首都後，大廳又曾作為眾議院會議場。",
+      "source": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini-museo-di-palazzo-vecchio-visita-il-museo/primo-piano-e-mezzanino"
+    },
+    {
+      "id": "vecchio-pisa",
+      "name": "西牆：比薩戰爭與共和國",
+      "x": -6.2,
+      "z": 1,
+      "radius": 4,
+      "story": "西牆的壁畫描繪佛羅倫斯對比薩的戰爭。這場戰爭由原本委託建造大廳的共和政府展開，歷時約十四年。西元1500年前後，達文西與米開朗基羅曾分別受命創作《安吉亞里戰役》與《卡希納戰役》，但兩人都沒有完成。後來瓦薩里與助手在1567至1571年間描繪了新的戰爭故事。達文西原作是否仍藏在現在壁畫之後，並無確定證據。模型西牆收錄兩幅可取得的公有領域作品影像，其餘圖像為示意。",
+      "source": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini-museo-di-palazzo-vecchio-visita-il-museo/primo-piano-e-mezzanino"
+    },
+    {
+      "id": "vecchio-siena",
+      "name": "東牆：科西莫一世與錫耶納",
+      "x": 6.2,
+      "z": -1,
+      "radius": 4,
+      "story": "東牆對應美第奇統治時期的錫耶納戰爭。科西莫一世成為公爵後，於1540年把這座市政宮殿改為居所。他委託瓦薩里設計大廳的新裝飾，把共和國耗時多年的比薩戰爭，與他約十四個月內攻克錫耶納的敘事並置，製造君主能力高於共和體制的政治寓意。這些畫並不是純粹的戰史記錄，而是有目的的宮廷宣傳。如今仍可在東牆旁看到米開朗基羅原為教宗尤利烏斯二世陵墓創作的《勝利天才》。模型的雕塑形體與未取得原作影像的壁畫屬近似示意。",
+      "source": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini-museo-di-palazzo-vecchio-visita-il-museo/primo-piano-e-mezzanino"
+    },
+    {
+      "id": "vecchio-ceiling",
+      "name": "仰望金色格狀天花",
+      "x": 0,
+      "z": 0,
+      "radius": 3.8,
+      "story": "1563至1565年，瓦薩里統籌工匠將屋頂提高約七公尺，建造承重木結構和華麗的金色格狀天花。科西莫一世的長子法蘭切斯科與奧地利的喬凡娜於1565年12月在重新裝潢的大廳慶祝婚禮。中央畫幅把科西莫塑造成佛羅倫斯與托斯卡尼的統治者。天花將城市的歷史、戰爭與地理變成歌頌君主的象徵地圖。請按 R 抬頭看格艙：框架為幾何模型，畫面採原創示意，而非實際天花版畫的完整重製。",
+      "source": "https://musefirenze.it/en/exhibits/the-great-hall-giorgio-vasari-for-cosimo-i-de-medici/"
+    },
+    {
+      "id": "vecchio-udienza",
+      "name": "北端：公爵的接見台",
+      "x": 0,
+      "z": -17,
+      "radius": 3.4,
+      "story": "大廳北端的接見台（Udienza）由巴喬・班迪內利與朱利亞諾・迪・巴喬・達尼奧洛等人在1540年代開始建造，直到16世紀末才完成。雕像形成美第奇家族的政治譜系，包含科西莫一世、他的父親喬凡尼，以及教宗利奧十世與克勉七世等人物。原本的共和大議會讓位給公爵接見臣民的舞台；建築本身就是政體轉變的證據。為避免將未測量雕像假稱精準復原，模型以有底座與龕位的近似雕塑示意。",
+      "source": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini-museo-di-palazzo-vecchio-visita-il-museo/primo-piano-e-mezzanino"
+    }
+  ],
+  "sources": [
+    {
+      "title": "佛羅倫斯市政府：古蹟廳堂技術資料，五百人大廳官方平面圖與尺寸 52.4 × 22.3 × 18 m（pdf 第9頁）",
+      "url": "https://servizi.comune.fi.it/sites/www.comune.fi.it/files/brochure_sale_monumentali_comune_firenze.pdf#page=9"
+    },
+    {
+      "title": "佛羅倫斯市立博物館：舊宮一樓及夾層（Salone dei Cinquecento）",
+      "url": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini-museo-di-palazzo-vecchio-visita-il-museo/primo-piano-e-mezzanino"
+    },
+    {
+      "title": "MUS.E：The great hall – Giorgio Vasari for Cosimo I de’ Medici",
+      "url": "https://musefirenze.it/en/exhibits/the-great-hall-giorgio-vasari-for-cosimo-i-de-medici/"
+    },
+    {
+      "title": "Giorgio Vasari, The storming of the fortress of Stampace in Pisa (PD-Art)",
+      "url": "https://commons.wikimedia.org/wiki/File:Giorgio_Vasari_-_The_storming_of_the_fortress_of_Stampace_in_Pisa_-_Google_Art_Project.jpg"
+    },
+    {
+      "title": "Giorgio Vasari, The rout of the Pisans at Torre San Vincenzo (PD-Art)",
+      "url": "https://commons.wikimedia.org/wiki/File:Giorgio_Vasari_-_The_rout_of_the_Pisans_at_Torre_San_Vincenzo_-_Google_Art_Project.jpg"
+    }
+  ],
+  "accuracyNote": "市府公開技術圖標示大廳 52.4×22.3 m、高18 m。本場景復原大廳量體、北端接見台、東西兩側壁畫帶、高窗、金色格狀天花與雕像龕位。雕像、天花畫幅及未取得原作影像之壁畫為原創示意，裝飾位置與比例並非完整測繪。西牆兩幅畫作使用 Wikimedia Commons 公有領域個別作品影像，沒有建築實景照片貼皮。玩家由廣場虛擬轉場至大廳（義式第一層，即地面層以上），未重建真實售票、樓梯、相鄰房屋或場地實際參觀路線。",
+  "entranceYaw": -1.75092711
+}

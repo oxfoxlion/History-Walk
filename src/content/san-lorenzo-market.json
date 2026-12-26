@@ -1,0 +1,780 @@
+{
+  "note": "Illustrative placement using public EPSG:3003 street lines; not actual stall permits; four Mercato entrance approaches kept open.",
+  "sources": [
+    "https://affidamenti.comune.fi.it/node/15255",
+    "https://www.feelflorence.it/es/lugares-de-interes/mercatino-di-san-lorenzo",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "marketDoorCenters": [
+    [
+      -156.014,
+      741.2155
+    ],
+    [
+      -160.9045,
+      687.274
+    ],
+    [
+      -213.5305,
+      700.8195
+    ],
+    [
+      -208.64,
+      754.761
+    ]
+  ],
+  "positions": [
+    {
+      "street": "ariento",
+      "x": -244.922,
+      "z": -729.019,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -242.326,
+      "z": -725.343,
+      "yaw": 2.185638,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -239.73,
+      "z": -721.667,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -237.135,
+      "z": -717.991,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -234.539,
+      "z": -714.315,
+      "yaw": 2.185638,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -231.943,
+      "z": -710.639,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -229.347,
+      "z": -706.963,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -226.752,
+      "z": -703.287,
+      "yaw": 2.185638,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -224.156,
+      "z": -699.611,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -216.042,
+      "z": -688.815,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -213.773,
+      "z": -684.908,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -210.851,
+      "z": -681.463,
+      "yaw": 2.185638,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -208.582,
+      "z": -677.556,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -205.986,
+      "z": -673.88,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -203.39,
+      "z": -670.204,
+      "yaw": 2.185638,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -200.794,
+      "z": -666.528,
+      "yaw": 2.185638,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -198.199,
+      "z": -662.853,
+      "yaw": 2.185638,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -239.204,
+      "z": -733.056,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -236.608,
+      "z": -729.381,
+      "yaw": -0.955955,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -234.012,
+      "z": -725.705,
+      "yaw": -0.955955,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -231.417,
+      "z": -722.029,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -228.821,
+      "z": -718.353,
+      "yaw": -0.955955,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -226.225,
+      "z": -714.677,
+      "yaw": -0.955955,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -223.629,
+      "z": -711.001,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -221.034,
+      "z": -707.325,
+      "yaw": -0.955955,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -210.651,
+      "z": -692.622,
+      "yaw": -0.955955,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -208.055,
+      "z": -688.946,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -205.459,
+      "z": -685.27,
+      "yaw": -0.955955,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -202.864,
+      "z": -681.594,
+      "yaw": -0.955955,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -200.268,
+      "z": -677.918,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -197.672,
+      "z": -674.242,
+      "yaw": -0.955955,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento",
+      "x": -195.076,
+      "z": -670.566,
+      "yaw": -0.955955,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento",
+      "x": -192.481,
+      "z": -666.89,
+      "yaw": -0.955955,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -238.263,
+      "z": -738.737,
+      "yaw": -2.513731,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -234.622,
+      "z": -741.38,
+      "yaw": -2.513731,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -230.98,
+      "z": -744.024,
+      "yaw": -2.513731,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -227.338,
+      "z": -746.667,
+      "yaw": -2.513731,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -223.696,
+      "z": -749.311,
+      "yaw": -2.513731,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -220.054,
+      "z": -751.954,
+      "yaw": -2.513731,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -205.487,
+      "z": -762.527,
+      "yaw": -2.513731,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -201.846,
+      "z": -765.171,
+      "yaw": -2.513731,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -198.204,
+      "z": -767.814,
+      "yaw": -2.513731,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -194.562,
+      "z": -770.458,
+      "yaw": -2.513731,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "panicale",
+      "x": -190.92,
+      "z": -773.101,
+      "yaw": -2.513731,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "panicale",
+      "x": -187.278,
+      "z": -775.744,
+      "yaw": -2.513731,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -122.342,
+      "z": -699.147,
+      "yaw": -2.549332,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -118.608,
+      "z": -701.659,
+      "yaw": -2.549332,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -185.986,
+      "z": -664.762,
+      "yaw": 0.592261,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -182.253,
+      "z": -667.274,
+      "yaw": 0.592261,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -178.519,
+      "z": -669.786,
+      "yaw": 0.592261,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -174.786,
+      "z": -672.298,
+      "yaw": 0.592261,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -171.052,
+      "z": -674.81,
+      "yaw": 0.592261,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -167.318,
+      "z": -677.322,
+      "yaw": 0.592261,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -163.362,
+      "z": -679.502,
+      "yaw": 0.592261,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -152.384,
+      "z": -687.37,
+      "yaw": 0.592261,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -148.651,
+      "z": -689.882,
+      "yaw": 0.592261,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -144.917,
+      "z": -692.394,
+      "yaw": 0.592261,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -141.183,
+      "z": -694.907,
+      "yaw": 0.592261,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -137.729,
+      "z": -697.833,
+      "yaw": 0.592261,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "antonino",
+      "x": -126.249,
+      "z": -704.955,
+      "yaw": 0.592261,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "antonino",
+      "x": -122.516,
+      "z": -707.467,
+      "yaw": 0.592261,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza",
+      "x": -173.597,
+      "z": -769.49,
+      "yaw": 2.233799,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza",
+      "x": -170.827,
+      "z": -765.943,
+      "yaw": 2.233799,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza",
+      "x": -168.373,
+      "z": -762.15,
+      "yaw": 2.233799,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza",
+      "x": -165.603,
+      "z": -758.603,
+      "yaw": 2.233799,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza",
+      "x": -162.833,
+      "z": -755.057,
+      "yaw": 2.233799,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza",
+      "x": -160.064,
+      "z": -751.51,
+      "yaw": 2.233799,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza",
+      "x": -162.856,
+      "z": -766.458,
+      "yaw": -0.907794,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza",
+      "x": -160.086,
+      "z": -762.912,
+      "yaw": -0.907794,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza",
+      "x": -157.316,
+      "z": -759.365,
+      "yaw": -0.907794,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza",
+      "x": -154.547,
+      "z": -755.818,
+      "yaw": -0.907794,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza2",
+      "x": -146.471,
+      "z": -735.648,
+      "yaw": 2.312138,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza2",
+      "x": -141.308,
+      "z": -740.375,
+      "yaw": -0.829454,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza3",
+      "x": -134.954,
+      "z": -724.92,
+      "yaw": 2.42319,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza3",
+      "x": -131.829,
+      "z": -721.657,
+      "yaw": 2.42319,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza3",
+      "x": -128.441,
+      "z": -718.695,
+      "yaw": 2.42319,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza3",
+      "x": -125.054,
+      "z": -715.733,
+      "yaw": 2.42319,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza3",
+      "x": -121.666,
+      "z": -712.771,
+      "yaw": 2.42319,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza3",
+      "x": -127.222,
+      "z": -726.927,
+      "yaw": -0.718403,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza3",
+      "x": -123.834,
+      "z": -723.965,
+      "yaw": -0.718403,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "piazza3",
+      "x": -120.446,
+      "z": -721.003,
+      "yaw": -0.718403,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "piazza3",
+      "x": -117.058,
+      "z": -718.041,
+      "yaw": -0.718403,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -188.705,
+      "z": -649.541,
+      "yaw": 2.195758,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -186.073,
+      "z": -645.891,
+      "yaw": 2.195758,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento-lower",
+      "x": -183.44,
+      "z": -642.242,
+      "yaw": 2.195758,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -177.85,
+      "z": -635.177,
+      "yaw": 2.195758,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -172.909,
+      "z": -627.644,
+      "yaw": 2.195758,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -170.276,
+      "z": -623.995,
+      "yaw": 2.195758,
+      "width": 3.3,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento-lower",
+      "x": -167.643,
+      "z": -620.345,
+      "yaw": 2.195758,
+      "width": 3.5,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -165.01,
+      "z": -616.696,
+      "yaw": 2.195758,
+      "width": 3.1,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento-lower",
+      "x": -162.377,
+      "z": -613.047,
+      "yaw": 2.195758,
+      "width": 3.3,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -159.745,
+      "z": -609.397,
+      "yaw": 2.195758,
+      "width": 3.5,
+      "depth": 2.28
+    },
+    {
+      "street": "ariento-lower",
+      "x": -157.112,
+      "z": -605.748,
+      "yaw": 2.195758,
+      "width": 3.1,
+      "depth": 2.1
+    },
+    {
+      "street": "ariento-lower",
+      "x": -183.353,
+      "z": -653.402,
+      "yaw": -0.945835,
+      "width": 3.1,
+      "depth": 2.1
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "composer": "Francesco Landini (c. 1325–1397)",
+  "recordingCreator": "Tetraktys",
+  "license": "Public domain dedication by recording creator (Wikimedia Commons PD-self), worldwide; where dedication is not legally possible, unrestricted permission except as required by law.",
+  "licenseTemplate": "https://commons.wikimedia.org/wiki/Template:PD-self",
+  "creatorPage": "https://commons.wikimedia.org/wiki/User:Tetraktys",
+  "tracks": [
+    {
+      "file": "landini-ecco-la-primavera.ogg",
+      "title": "Ecco la primavera",
+      "source": "https://commons.wikimedia.org/wiki/File:Landini_-_Ecco_la_primavera.ogg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Landini_-_Ecco_la_primavera.ogg",
+      "durationSeconds": 65.7460317460317,
+      "sizeBytes": 787018,
+      "sha1": "c8cbb561f39ff488f1054e7bb72137ab91b09e2a"
+    },
+    {
+      "file": "landini-si-dolce-non-sono.ogg",
+      "title": "Sì dolce non sono",
+      "source": "https://commons.wikimedia.org/wiki/File:Landini_-_Si_dolce_non_sono.ogg",
+      "download": "https://upload.wikimedia.org/wikipedia/commons/6/60/Landini_-_Si_dolce_non_sono.ogg",
+      "durationSeconds": 132.163446712018,
+      "sizeBytes": 1630687,
+      "sha1": "a548726e631618320c30abe00aa42be79e6cd5ea"
+    }
+  ],
+  "modifications": "None. Original published Ogg Vorbis bytes, publisher-provided SHA-1 verified. Playback volume/fades only."
+}

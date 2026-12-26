@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#d8e9ef}#status{position:absolute;left:10px;top:10px;background:#fff;padding:8px;font:16px monospace}</style></head><body><div id=status>Loading garden</div><script type="module">
+import * as THREE from 'three'
+import {addGardenDetails} from '/src/game/Garden.ts'
+import landscape from '/src/content/florence-landscape.json'
+import gardens from '/src/content/florence-gardens.json'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e6e9');scene.add(new THREE.HemisphereLight('#fffaf3','#b3b391',2.0));const sun=new THREE.DirectionalLight('#fff0cf',2.0);sun.position.set(-200,400,100);scene.add(sun)
+const group=new THREE.Group();scene.add(group);const resources=[];const base=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshLambertMaterial({color:'#d7ccb3'}));base.rotation.x=-Math.PI/2;base.position.set(-200,-.01,100);scene.add(base)
+for(const a of landscape.green){
+ const [r,...holes]=a.rings;const sh=new THREE.Shape();sh.moveTo(...r[0]);r.slice(1).forEach(p=>sh.lineTo(...p));sh.closePath();for(const q of holes){let h=new THREE.Path();h.moveTo(...q[0]);q.slice(1).forEach(p=>h.lineTo(...p));h.closePath();sh.holes.push(h)}
+ const ge=new THREE.ShapeGeometry(sh);ge.rotateX(-Math.PI/2);ge.translate(0,.025,0);scene.add(new THREE.Mesh(ge,new THREE.MeshLambertMaterial({color:'#839669',side:THREE.DoubleSide})))
+}
+const g=addGardenDetails(group,resources)
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(1280,900);renderer.setPixelRatio(1);document.body.appendChild(renderer.domElement)
+const view=new URLSearchParams(location.search).get('view')||'aerial'
+const camera=view==='ground'||view==='bed'?new THREE.PerspectiveCamera(65,1280/900,.05,2000):new THREE.OrthographicCamera(-250,250,175.8,-175.8,.1,3000)
+if(view==='bed'){camera.position.set(-405.5,1.8,650);camera.lookAt(-410.5,.8,640.0)}else if(view==='ground'){let p=gardens.paths.find(p=>p.lengthM>70&&p.points.some(([x,y])=>x>-420&&x<-300&&y<-610&&y>-685));let a=p.points[0],b=p.points[1];camera.position.set(a[0],1.65,-a[1]);let d=new THREE.Vector3(b[0]-a[0],0,-(b[1]-a[1])).normalize();camera.lookAt(camera.position.clone().add(d.multiplyScalar(15)))}else{camera.position.set(-330,350,800);camera.lookAt(-320,0,590)}
+async function frame(){const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);try{const g=await loader.loadAsync('/models/florence-pitti-palace.glb');g.scene.position.y=0;scene.add(g.scene)}catch(e){console.log(e)}renderer.render(scene,camera);document.querySelector('#status').textContent='Garden QA · '+view+' · '+JSON.stringify(renderer.info.render);window.qa={garden:g.children.map(c=>({name:c.name,count:c.count??1})),triangles:renderer.info.render.triangles};}
+frame()
+</script></body></html>
+

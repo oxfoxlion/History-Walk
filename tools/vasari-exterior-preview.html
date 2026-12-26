@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#deebef}#info{position:absolute;left:12px;top:12px;padding:8px;background:white;font:15px monospace;z-index:2}</style></head><body><div id=info>Loading Vasari</div><script type="module">
+import * as T from 'three'
+import {addVasariExterior,vasariReplacedBuildingIds} from '/src/game/VasariExterior.ts'
+import {CityLandscape,landscapeGround} from '/src/game/Landscape.ts'
+import city from '/src/content/florence.json'
+import vasari from '/src/content/vasari-exterior.json'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+const scene=new T.Scene();scene.background=new T.Color('#d4e3e7');scene.add(new T.HemisphereLight('#fff9ea','#c8c0aa',2));const sun=new T.DirectionalLight('#fff0d6',2);sun.position.set(-300,400,200);scene.add(sun)
+const base=new T.Mesh(landscapeGround(city.bounds),new T.MeshLambertMaterial({color:'#d8cbb2'}));base.position.set(0,-.015,0);scene.add(base)
+const environment=new CityLandscape(scene);const trace=environment.group.children.find(o=>o.name.startsWith('Vasari Corridor'))
+const query=new URLSearchParams(location.search);const mode=query.get('mode')||'overview',v=query.get('view')||'full'
+trace.visible=mode==='map'
+const shape=r=>{const s=new T.Shape();s.moveTo(...r[0]);r.slice(1).forEach(p=>s.lineTo(...p));s.closePath();return s}
+import landscape from '/src/content/florence-landscape.json'
+// Water, bridges and jewelers come from actual CityLandscape.
+const selected=new Set(['osmW477279033','osmPitti1637338','csEdiId_277','csEdiId_419','csEdiId_278','csEdiId_401'])
+const shells=[]
+for(const b of city.buildings){
+ if(selected.has(b.id)||vasariReplacedBuildingIds.has(b.id))continue
+ for(const poly of b.polygons){const r=poly[0];if(!r.some(([x,y])=>x>-550&&x<200&&y>-650&&y<-40))continue;const s=shape(r);for(const a of poly.slice(1)){const p=new T.Path();p.moveTo(...a[0]);a.slice(1).forEach(v=>p.lineTo(...v));p.closePath();s.holes.push(p)}const g=new T.ExtrudeGeometry(s,{depth:b.height,bevelEnabled:false,steps:1});g.rotateX(-Math.PI/2);shells.push(g)}
+}
+if(shells.length){const g=mergeGeometries(shells);scene.add(new T.Mesh(g,new T.MeshLambertMaterial({color:'#b9a58d'})))}
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+const models=await Promise.all(['florence-historic-landmarks.glb','florence-pitti-palace.glb','florence-uffizi-exterior.glb'].map(async f=>{try{return (await loader.loadAsync('/models/'+f)).scene}catch(e){console.warn(f,e);return null}}))
+models.filter(Boolean).forEach(m=>{if(m===models[1])m.position.y=5.59;scene.add(m)})
+const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(1440,1000);renderer.setPixelRatio(1);document.body.appendChild(renderer.domElement)
+const camera=v==='link'?new T.PerspectiveCamera(68,1.44,.1,2000):new T.OrthographicCamera(-565,565,392.4,-392.4,.1,3000)
+if(v==='link'){camera.position.set(70,3.1,111.5);camera.lookAt(82,11.8,116.2)}else if(v==='bridge'){camera.left=-115;camera.right=115;camera.top=80;camera.bottom=-80;camera.position.set(-80,150,125);camera.lookAt(-151,5,240)}
+else if(v==='south'){camera.left=-180;camera.right=180;camera.top=125;camera.bottom=-125;camera.position.set(-330,180,335);camera.lookAt(-257,5,390)}
+else if(v==='north'){camera.left=-55;camera.right=55;camera.top=38.2;camera.bottom=-38.2;camera.position.set(150,78,42);camera.lookAt(81,9,115)}
+else{camera.position.set(-100,650,230);camera.lookAt(-150,0,288)}
+camera.updateProjectionMatrix();renderer.render(scene,camera);document.querySelector('#info').textContent='Vasari exterior QA: '+mode+' '+v+' | '+JSON.stringify(renderer.info.render);window.qa={models:models.filter(Boolean).length,trace:trace.visible,parts:vasari.parts.length}
+</script></body></html>
+
+

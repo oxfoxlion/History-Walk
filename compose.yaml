@@ -1,0 +1,16 @@
+services:
+  history-walk:
+    image: history-walk:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${HISTORY_WALK_BIND:-127.0.0.1}:${HISTORY_WALK_PORT:-8080}:8080"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,40 @@
+# Local development and production outputs
+/node_modules/
+/dist/
+/.npm-cache/
+/release/
+*.log
+*.tmp
+*.bak
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Raw GIS, orthophotos, downloaded/editor source and local screenshots.
+# Runtime geometry is kept in src/content and public/models, NOT here.
+/assets/
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/florence/
+/data/raw/florence/*
+!/data/raw/florence/SOURCE.md
+
+# Generated QA evidence (keep the source tests and design/provenance docs).
+/docs/*-qa.json
+/docs/*-audit.json
+/docs/docker-release-*.json
+/docs/docker-release-runtime-qa.txt
+
+# Local-only credentials/configuration; do not put secrets in source.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+.idea/
+.vscode/
