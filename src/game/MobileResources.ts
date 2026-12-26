@@ -11,6 +11,8 @@ const files=new Map<string,Asset>([...index.landmarks,...index.tiles].map(a=>[a.
 const boxDistance=(p:Point,b:number[])=>Math.hypot(Math.max(b[0]-p.x,0,p.x-b[2]),Math.max(b[1]-p.z,0,p.z-b[3]))
 const landmarkDistance=(p:Point,a:typeof index.landmarks[number])=>Math.min(...a.boxes.map(b=>boxDistance(p,b)))
 const priority=(name:string)=>name==='florence-arno-facades.glb'?30:name==='florence-street-shops.glb'?18:0
+const STATION_FRONT='florence-smn-station.glb',STATION_TERMINAL='florence-smn-terminal.glb'
+const stationFiles=index.landmarks.filter(a=>a.file===STATION_FRONT||a.file===STATION_TERMINAL)
 export function isMobileResourceDevice(){
   return (navigator.maxTouchPoints>0||window.matchMedia('(pointer: coarse)').matches)&&Math.min(window.innerWidth,window.innerHeight)<=900
 }
@@ -31,11 +33,16 @@ export function mobileDetailPlan(p:Point,previous:ReadonlySet<string>,mode:'map'
   if(mode==='map'||mode==='fly'&&altitude>85)return {landmarks:[] as string[],tiles:[] as string[]}
   const old=(file:string)=>previous.has(file),bias=(file:string)=>old(file)?-22:0
   const nearTarget=target&&Math.hypot(p.x-target.x,p.z-target.z)<170?target:null
+  // A station is a connected building, hall and platform network, not
+  // optional street ornament. Reserve both existing models first from its
+  // forecourt through the platforms; the small front loads before the hall.
+  const stationDistance=Math.min(...stationFiles.map(a=>landmarkDistance(p,a)))
+  const stationNearby=!vasari&&stationDistance<(old(STATION_FRONT)||old(STATION_TERMINAL)?140:105)
   const candidates=index.landmarks.filter(a=>a.file!=='florence-city-roofs.glb').map(a=>{
-    const distance=landmarkDistance(p,a)
+    const distance=landmarkDistance(p,a),required=stationNearby&&(a.file===STATION_FRONT||a.file===STATION_TERMINAL)
     const targetBias=nearTarget&&landmarkDistance(nearTarget,a)<25?-18:0
-    return {...a,distance,score:distance+priority(a.file)+bias(a.file)+targetBias}
-  }).filter(a=>a.distance<(old(a.file)?175:110)).sort((a,b)=>a.score-b.score||a.decoded-b.decoded)
+    return {...a,distance,required,score:required?(a.file===STATION_FRONT?-1000:-999):distance+priority(a.file)+bias(a.file)+targetBias}
+  }).filter(a=>a.required||a.distance<(old(a.file)?175:110)).sort((a,b)=>a.score-b.score||a.decoded-b.decoded)
   const landmarks:string[]=[];let landmarkCost=0,heavy=0
   const budget=vasari?24*M:MOBILE_LANDMARK_BUDGET
   for(const a of candidates){

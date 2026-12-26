@@ -38,6 +38,7 @@ import {clickWalkRoute,validateClickWalk,type ClickPoint} from './ClickWalk'
 import {indoorRoute} from './IndoorRoute'
 import {manualSpeed,movementStep,routeMovementStep,moveInsideSwept,type MoveSpeed} from './Movement'
 import {isMobileResourceDevice,renderRatio,mobileDetailPlan,modelStats,MOBILE_PROFILE_BASELINE} from './MobileResources'
+import {MobileShellFacades,makeShellFacadeRecord,MOBILE_FACADE_BUFFER_BYTES,type ShellFacadeRecord} from './MobileFacade'
 export {MOVE_SPEEDS,type MoveSpeed} from './Movement'
 
 export type Mode = 'map' | 'walk' | 'fly'
@@ -162,6 +163,7 @@ export class WalkWorld {
   private readonly mobileResources=isMobileResourceDevice()
   private webglLost=false
   private mobileLandmarks=new Map<string,VisualAsset>()
+  private mobileShellFacades?:MobileShellFacades
   private desiredLandmarks=new Set<string>()
   private mobilePending?:Promise<void>
   private mobileRequest?:AbortController
@@ -386,7 +388,7 @@ export class WalkWorld {
     const shellParts=new Map<string,THREE.BufferGeometry[]>(),farParts=new Map<string,THREE.BufferGeometry[]>()
     const shellMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});this.disposables.push(shellMat)
     type ShellJob={polygon:number[][][];depth:number;color:THREE.Color;collision:boolean}
-    const mobileJobs=new Map<string,ShellJob[]>(),collisionChunks:Float32Array[]=[]
+    const mobileJobs=new Map<string,ShellJob[]>(),collisionChunks:Float32Array[]=[],mobileFacadeRecords:ShellFacadeRecord[]=[]
     const mobileRoofColor=new THREE.Color('#b88b71')
     const extrude=(polygon:number[][][],depth:number)=>{
       const g=new THREE.ExtrudeGeometry(makeShape(polygon),{depth,bevelEnabled:false,steps:1,curveSegments:1})
@@ -422,7 +424,12 @@ export class WalkWorld {
         const job={polygon,depth:building.height+(building.id===pitti.building.id?PITTI_RAISE:0),color:rgb,collision:!alternateCollision}
         const ring=polygon[0],x0=Math.min(...ring.map(p=>p[0])),x1=Math.max(...ring.map(p=>p[0])),y0=Math.min(...ring.map(p=>p[1])),y1=Math.max(...ring.map(p=>p[1]))
         const key=sanLorenzo.buildingIds.includes(building.id)?'san-lorenzo':novellaBasilica.buildingIds.includes(building.id)?'novella-basilica':building.id===pitti.building.id?'pitti':building.id==='osmStation3324492'?'station':building.id==='osmW480015428'?'market':arnoFacades.renderIds.includes(building.id)?'arno-facades':uffiziExterior.renderIds.includes(building.id)?'uffizi':landmarks.buildingIds.includes(building.id)?'historic-landmarks':building.id==='csEdiId_397'||building.id==='csEdiId_362'||building.id==='osmW251650632'?'duomo':x0<82&&x1>-82&&y0<82&&y1>-82?'pilot':'florence-tile-'+Math.floor((x0+x1)/400)+'-'+Math.floor((y0+y1)/400)+'.glb'
-        if(this.mobileResources){const jobs=mobileJobs.get(key)??[];jobs.push(job);mobileJobs.set(key,jobs)}
+        if(this.mobileResources){
+          const jobs=mobileJobs.get(key)??[];jobs.push(job);mobileJobs.set(key,jobs)
+          // Keep polygon references only; generate bounded façade instances
+          // near the active camera, never allocate city-wide window geometry.
+          if(key==='pilot'||key.startsWith('florence-tile-'))mobileFacadeRecords.push(makeShellFacadeRecord(building.id,key,polygon,job.depth))
+        }
         else{
           const group=shellParts.get(key)??[];group.push(visual(job));shellParts.set(key,group)
           if(!['duomo','historic-landmarks','pitti','station','uffizi','market','arno-facades','novella-basilica','san-lorenzo'].includes(key)){const lod=farFacade(polygon,building.height);if(lod){const list=farParts.get(key)??[];list.push(lod);farParts.set(key,list);visualOnly.push(lod)}}
@@ -442,6 +449,7 @@ export class WalkWorld {
         if(++batch%5===0){await new Promise<void>(resolve=>setTimeout(resolve,0));if(this.disposed||this.webglLost)return}
       }
     }
+    if(this.mobileResources)this.mobileShellFacades=new MobileShellFacades(this.scene,mobileFacadeRecords,insideSolid)
     const merged=this.mobileResources?(()=>{
       const length=collisionChunks.reduce((sum,array)=>sum+array.length,0)
       if(!length)return null
@@ -670,6 +678,17 @@ export class WalkWorld {
     for(const [name,asset] of this.tileAssets)if(!this.desiredTiles.has(name)){this.releaseAsset(asset);this.tileAssets.delete(name);this.dirty=true}
     this.updateShellVisibility();this.reportResourceStats();this.pumpMobileDetails()
   }
+  private updateMobileShellFacades(){
+    const facade=this.mobileShellFacades
+    if(!facade)return
+    const canvas=this.renderer.domElement,p=this.exteriorTileAnchor()
+    canvas.dataset.mobileFacadeBufferBytes=String(MOBILE_FACADE_BUFFER_BYTES)
+    if(!p||this.disposed||this.webglLost||this.enteringInside||this.mode==='map'||this.mode==='fly'&&this.flight.altitude>85||this.insideScene&&!this.vasariView){
+      facade.hide();canvas.dataset.mobileFacadeInstances='0';canvas.dataset.mobileFacadeBuildings='0';return
+    }
+    const visible=new Set([...this.shellMeshes].filter(([name,mesh])=>mesh.visible&&(name==='pilot'||name.startsWith('florence-tile-'))).map(([name])=>name))
+    const stats=facade.update(p,visible);canvas.dataset.mobileFacadeInstances=String(stats.count);canvas.dataset.mobileFacadeBuildings=String(stats.buildings)
+  }
   private updateShellVisibility(){
     for(const [name,mesh] of this.shellMeshes){
       if(name==='pilot')mesh.visible=!this.assets.get('florence-street-pilot.glb')?.visible
@@ -685,6 +704,7 @@ export class WalkWorld {
       else mesh.visible=!this.tileAssets.has(name)
       const lod=this.farDetailMeshes.get(name),p=this.exteriorTileAnchor();if(lod&&p){const tile=tiles.tiles.find(t=>t.file===name);let distance=name==='pilot'?Math.hypot(p.x,p.z):Infinity;if(tile){const [a,b,c,d]=tile.bounds;distance=Math.hypot(Math.max(a-p.x,0,p.x-c),Math.max(b+p.z,0,-p.z-d))}lod.visible=mesh.visible&&this.mode!=='map'&&distance<420}
     }
+    if(this.mobileResources)this.updateMobileShellFacades()
   }
   private refreshTiles(force=false){
     if(this.disposed||this.webglLost||!this.body||(this.insideScene&&!this.vasariView)||this.mobileResources&&this.enteringInside)return
@@ -1395,7 +1415,7 @@ export class WalkWorld {
     else{for(const asset of this.tileAssets.values())this.releaseAsset(asset);this.tileAssets.clear();this.desiredTiles.clear()}
     if(this.insideAsset){this.releaseAsset(this.insideAsset);this.insideAsset=null;this.insideScene=null}
     this.historicCharacters?.dispose();this.outdoorHistoricCharacters?.dispose();this.indoorCrowd?.dispose();this.outdoorCrowd?.dispose();this.avatar.dispose();this.weather?.dispose();this.landscape?.dispose();this.disposables.forEach(d=>d.dispose())
-    this.world?.free();this.renderer.dispose();if(this.mobileResources&&!this.webglLost)this.renderer.forceContextLoss();this.guideMarker?.remove();c.remove()
+    this.mobileShellFacades?.dispose();this.world?.free();this.renderer.dispose();if(this.mobileResources&&!this.webglLost)this.renderer.forceContextLoss();this.guideMarker?.remove();c.remove()
   }
 }
 

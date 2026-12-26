@@ -33,6 +33,9 @@ try{
   const plan=mobileDetailPlan(cases[0][1],previous,mode,100,false,null)
   assert(!plan.landmarks.length&&!plan.tiles.length,mode+' must release detail')
  }
+ const nearStation=mobileDetailPlan({x:-610,z:-595},new Set(['florence-street-shops.glb','florence-smn-edicola.glb','florence-novella-basilica.glb','florence-historic-landmarks.glb']),'walk',0,false,null)
+ assert(nearStation.landmarks[0]==='florence-smn-station.glb'&&nearStation.landmarks[1]==='florence-smn-terminal.glb','required SMN front/terminal priority')
+ console.log('Station cold priority',nearStation.landmarks)
  const vasari=mobileDetailPlan(cases[2][1],previous,'walk',0,true,null)
  assert(modelStats(vasari.landmarks).decoded<=24e6&&vasari.tiles.length<=1,'Vasari budget')
  const mobile=renderRatio(390,844,3,'eco',true),desktop=renderRatio(1440,900,2,'balanced',false)
