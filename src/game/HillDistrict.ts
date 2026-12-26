@@ -49,7 +49,7 @@ function shapeOf(rings:number[][][]){
 }
 function area2(r:number[][]){let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1]}return a}
 function inRing(x:number,y:number,r:number[][]){let v=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])v=!v}return v}
-function buildingBatches(group:THREE.Group,res:R[]){
+function buildingBatches(group:THREE.Group,res:R[],lean=false){
  const bins=new Map<string,Batch>(),roofBins=new Map<string,Batch>(),detailBins=new Map<string,Batch>()
  const texture=(name:string)=>{const t=new THREE.TextureLoader().load(import.meta.env.BASE_URL+'textures/'+name+'.jpg');t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;res.push(t);return t}
  const m=new THREE.MeshLambertMaterial({vertexColors:true,map:texture('plaster'),side:THREE.DoubleSide});m.color.setScalar(2.65)
@@ -72,7 +72,7 @@ function buildingBatches(group:THREE.Group,res:R[]){
   const ref=refitFor(b),profile=facadeProfile(b,ref),col=profile.wall,roof=ref?.roofColor??roofs[Math.floor(rand()*roofs.length)],top=b.base+b.height,bottom=Math.min(...rr.map(([x,y])=>groundHeight(x,-y)))-.25
   // Close-range district gets original geometric openings; remote context is a modest colored shell.
   const detailKey=Math.floor(cx/160)+','+Math.floor(cz/160);let db=detailBins.get(detailKey);if(!db){db=new Batch();detailBins.set(detailKey,db)}
-  const detail=(!!ref?.frontages?.length||!!profile.source||Math.hypot(cx-796.52,cz-750.53)<380||Math.hypot(cx+234,cz-925)<350||b.existing||cz<700)&&b.height>3.8
+  const detail=!lean&&(!!ref?.frontages?.length||!!profile.source||Math.hypot(cx-796.52,cz-750.53)<380||Math.hypot(cx+234,cz-925)<350||b.existing||cz<700)&&b.height>3.8
   for(const [pi,rings] of b.polygons.entries()){
    const o=rings[0]
    // Ordinary four-corner buildings receive a representative hipped tile roof.
@@ -262,12 +262,12 @@ export function hillSurfaceMode(group:THREE.Group,map:boolean){
   m.map=map?null:m.userData.hillRoadTexture;m.needsUpdate=true
  })
 }
-export function addHillDistrict(group:THREE.Group,res:R[]){
+export function addHillDistrict(group:THREE.Group,res:R[],lean=false){
  const district=new THREE.Group();district.name='Measured southern hills and OSM southern district';district.userData.refitStats=refitStats;district.userData.seamRestoration=seam.stats
  const near=hillTerrainGeometry(),far=distantTerrainGeometry(),nearMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),farMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})
  nearMat.userData.weatherSurface='ground';farMat.userData.weatherSurface='ground'
  const nearMesh=new THREE.Mesh(near,nearMat),farMesh=new THREE.Mesh(far,farMat);nearMesh.name='Measured playable terrain';farMesh.name='Distant scenic terrain (walk / fly only)';district.add(nearMesh,farMesh);res.push(near,far,nearMat,farMat)
- buildingBatches(district,res)
+ buildingBatches(district,res,lean)
  const rows=new Map<SurfaceKey,THREE.BufferGeometry[]>()
  function add(key:SurfaceKey,g:THREE.BufferGeometry){const p=g.getAttribute('position'),uv=[],scale=roadSurfaceStyles[key].scale;for(let i=0;i<p.count;i++)uv.push(p.getX(i)/scale,p.getZ(i)/scale);g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));const a=rows.get(key)??[];a.push(g);rows.set(key,a)}
  function classify(p:typeof data.paths[number]):SurfaceKey{

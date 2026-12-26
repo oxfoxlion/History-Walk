@@ -158,3 +158,6 @@ See [DEPLOY.md](DEPLOY.md) for the source multi-stage Docker build and the prebu
 ## GitHub source repository
 
 See [GITHUB.md](GITHUB.md) for pushing the curated source repository and choosing direct source-build versus the prebuilt small-VM release. Raw Blender/GIS, local QA output, release archives and dependencies remain outside Git; runtime GLBs, assets and provenance remain versioned.
+
+### Mobile layout and memory
+On touch handsets, the homepage uses the same GIS footprints in a compact Canvas2D map, with collapsible controls and full-screen historical reading. Choosing a play mode still opens the true 3D game. See [mobile layout and QA](docs/2026-12-26-mobile-layout.md) for measured results and browser orientation limits.

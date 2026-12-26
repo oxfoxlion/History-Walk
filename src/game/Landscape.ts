@@ -135,7 +135,7 @@ export class CityLandscape{
   private tramDirection=1
   private batches=new Map<MaterialKey,THREE.BufferGeometry[]>()
   private mats:Record<MaterialKey,THREE.MeshLambertMaterial>
-  constructor(scene:THREE.Scene,paving?:THREE.Texture){
+  constructor(scene:THREE.Scene,paving?:THREE.Texture,lean=false){
     const palette:Record<MaterialKey,string>={stone:'#a39b8d',cream:'#e4d3ae',ochre:'#bf9563',rose:'#be927b',roof:'#a3573d',dark:'#54443c',gold:'#c9a15c',metal:'#677477',tram:'#ece7db',glass:'#415b68',tramRed:'#ab3037',tramSilver:'#d0d2d0',white:'#e9e3d7',bronze:'#65725e',...jewelerPalette}
     this.mats=Object.fromEntries(Object.entries(palette).map(([k,color])=>[k,new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide})])) as typeof this.mats
     // Material-level warm illumination instead of expensive point lights per boutique.
@@ -166,7 +166,7 @@ export class CityLandscape{
     }
     if(greens.length){const g=mergeGeometries(greens);greens.forEach(p=>p.dispose());if(g){const m=new THREE.MeshLambertMaterial({color:'#839669',side:THREE.DoubleSide});this.group.add(new THREE.Mesh(g,m));this.resources.push(g,m)}}
     addPittiForecourt(this.group,this.resources)
-    addHillDistrict(this.group,this.resources)
+    addHillDistrict(this.group,this.resources,lean)
     this.roadSurfaces=new RoadSurfaceLayer(this.group,this.resources)
     for(const b of data.bridges)this.addBridge(b,paving)
     this.addRiverParapets()

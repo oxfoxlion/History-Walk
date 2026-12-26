@@ -1,3 +1,4 @@
+import {useCompactLayout,useMobileDisclosure,MobileReadingModal} from './MobileLayout'
 import { useEffect,useMemo,useRef,useState,type ReactNode } from 'react'
 import {isWalkable,type Mode,type PlayerPose} from '../game/World'
 import {landscape} from '../game/Landscape'
@@ -108,6 +109,12 @@ export function TourMap({tour,zoom=1}:{tour:TourState,zoom?:number}){
     </g>)}
   </g>
 }
+function StoryContent({stop}:{stop:Stop}){const content=TOUR_STORIES[stop.id];if(!content)return null;return <>
+      <p className="tour-story-intro">{content.intro}</p>
+      {content.sections.map(section=><section className="tour-story-section" key={section.title}><h3>{section.title}</h3><p>{section.text}</p></section>)}
+      <div className="tour-look"><b>觀察重點</b><p>{content.look}</p></div>
+      <div className="tour-sources"><h3>資料來源</h3><ul>{content.sources.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.name} ↗</a></li>)}</ul></div>
+</>}
 function StoryCard({stop,isCurrent,onDismiss}:{stop:Stop;isCurrent:boolean;onDismiss:()=>void}){
   const content=TOUR_STORIES[stop.id]
   if(!content)return null
@@ -118,18 +125,22 @@ function StoryCard({stop,isCurrent,onDismiss}:{stop:Stop;isCurrent:boolean;onDis
       <h2>{stop.name}</h2><div className="tour-italian">{stop.italian}</div>
     </header>
     <div className="tour-story-body" tabIndex={0} aria-label={stop.name+' 完整歷史故事，可捲動閱讀'} onKeyDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>
-      <p className="tour-story-intro">{content.intro}</p>
-      {content.sections.map(section=><section className="tour-story-section" key={section.title}><h3>{section.title}</h3><p>{section.text}</p></section>)}
-      <div className="tour-look"><b>觀察重點</b><p>{content.look}</p></div>
-      <div className="tour-sources"><h3>資料來源</h3><ul>{content.sources.map(s=><li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.name} ↗</a></li>)}</ul></div>
+      <StoryContent stop={stop}/>
     </div>
   </article>
 }
-export function TourOverlay({tour,inside,autoWalking,autoNotice,onAuto,onAdvance,onEnd,onChangeRoute,indoorStory,indoorNavigation,onVisitInterior,interiorLabel}:{tour:TourState;inside:boolean;autoWalking:boolean;autoNotice:string;onAuto:()=>void;onAdvance:()=>void;onEnd:()=>void;onChangeRoute:()=>void;indoorStory?:ReactNode;indoorNavigation?:ReactNode;onVisitInterior?:()=>void;interiorLabel?:string}){
-  const [showList,setShowList]=useState(false)
-  useEffect(()=>setShowList(false),[tour.plan?.id])
+export function TourOverlay({tour,inside,autoWalking,autoNotice,onAuto,onAdvance,onEnd,onChangeRoute,indoorStory,indoorNavigation,onVisitInterior,interiorLabel,onReadingChange}:{tour:TourState;inside:boolean;autoWalking:boolean;autoNotice:string;onAuto:()=>void;onAdvance:()=>void;onEnd:()=>void;onChangeRoute:()=>void;indoorStory?:ReactNode;indoorNavigation?:ReactNode;onVisitInterior?:()=>void;interiorLabel?:string;onReadingChange?:(reading:boolean)=>void}){
+  const compact=useCompactLayout(),mobile=useMobileDisclosure('tour',compact)
+  const [showList,setShowList]=useState(false),[reading,setReading]=useState(false)
+  useEffect(()=>{setShowList(false);setReading(false)},[tour.plan?.id])
+  const readable=!!(inside?indoorStory:tour.arrived||tour.finished?tour.storyStop:null)
+  useEffect(()=>{if(!compact||!readable)setReading(false)},[compact,readable])
   if(!tour.plan)return null
-  return <aside className="tour-overlay tour-stack" aria-label="行程導覽">
+  return <aside className={'tour-overlay tour-stack'+(compact?' mobile-tour':'')+(compact&&mobile.open?' is-open':'')} aria-label="行程導覽">
+    {compact&&<button type="button" className="mobile-tour-toggle" aria-expanded={mobile.open} onClick={mobile.toggle}><strong>導覽 {tour.visited.length}/{tour.plan.stops.length}{mobile.open?' · 收合':' · 展開'}</strong><span>{tour.finished?'行程完成':tour.next?tour.next.name+' · '+tour.distance+'m':tour.stop?.name??'行程'}</span></button>}
+    {compact&&readable&&<button type="button" className="mobile-tour-reading" onClick={()=>setReading(true)}>介紹</button>}
+    {compact&&reading&&readable&&<MobileReadingModal title={inside?(interiorLabel??'室內介紹'):(tour.storyStop?.name??'景點介紹')} kicker={inside?'室內解說':'導覽 · 景點介紹'} onClose={()=>setReading(false)} onReadingChange={onReadingChange}>{inside?indoorStory:tour.storyStop&&<StoryContent stop={tour.storyStop}/>}</MobileReadingModal>}
+    <div className="tour-mobile-content" hidden={compact&&!mobile.open}>
     <section className="tour-controls" aria-label="導覽選單">
       <div className="tour-heading"><span>{tour.plan.name}</span><strong>{tour.visited.length}/{tour.plan.stops.length}</strong><button type="button" onClick={()=>setShowList(v=>!v)} aria-expanded={showList}>{showList?'收起':'行程'}</button></div>
       <div className="tour-progress" aria-label={`已到訪 ${tour.visited.length} 站`}><i style={{width:`${tour.visited.length/tour.plan.stops.length*100}%`}}/></div>
@@ -141,9 +152,10 @@ export function TourOverlay({tour,inside,autoWalking,autoNotice,onAuto,onAdvance
       {autoNotice&&tour.next&&<p className="tour-auto-notice" role="status">{autoNotice}</p>}
       {tour.arrived&&!inside&&onVisitInterior&&interiorLabel&&<button type="button" className="tour-visit-interior" aria-label={`參觀${interiorLabel}室內`} onClick={onVisitInterior}>參觀室內</button>}
       {tour.arrived&&!tour.finished&&!inside&&<button type="button" className="tour-primary" onClick={onAdvance}>{tour.index===tour.plan.stops.length-1?'完成本次導覽':tour.style==='auto'?'繼續 · 自動前往下一站':'繼續 · 自行步行下一站'}</button>}
-      {!indoorStory&&tour.storyStop&&!tour.card&&<button className="tour-reopen" type="button" onClick={tour.reopen}>閱讀{tour.arrived?'本站':'已走訪景點'}解說</button>}
+      {!compact&&!indoorStory&&tour.storyStop&&!tour.card&&<button className="tour-reopen" type="button" onClick={tour.reopen}>閱讀{tour.arrived?'本站':'已走訪景點'}解說</button>}
       <div className="tour-action-row"><button type="button" className="tour-switch" onClick={onChangeRoute}>切換導覽</button><button type="button" className="tour-exit" onClick={onEnd}>{tour.finished?'自由漫遊':'退出導覽'}</button></div>
     </section>
-    {indoorStory!=null?<article key={interiorLabel??'inside'} className="tour-card tour-story tour-indoor-story" aria-label={`${interiorLabel??'室內'}解說`}><header className="tour-story-header"><span className="tour-kicker">室內解說</span><h2>{interiorLabel??'室內參觀'}</h2></header><div className="tour-story-body" tabIndex={0} aria-label="室內完整歷史故事，可捲動閱讀" onKeyDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>{indoorStory}</div></article>:tour.card&&<StoryCard key={tour.card.id} stop={tour.card} isCurrent={tour.arrived} onDismiss={tour.dismiss}/>}
+    {!compact&&(indoorStory!=null?<article key={interiorLabel??'inside'} className="tour-card tour-story tour-indoor-story" aria-label={`${interiorLabel??'室內'}解說`}><header className="tour-story-header"><span className="tour-kicker">室內解說</span><h2>{interiorLabel??'室內參觀'}</h2></header><div className="tour-story-body" tabIndex={0} aria-label="室內完整歷史故事，可捲動閱讀" onKeyDown={e=>e.stopPropagation()} onWheel={e=>e.stopPropagation()}>{indoorStory}</div></article>:tour.card&&<StoryCard key={tour.card.id} stop={tour.card} isCurrent={tour.arrived} onDismiss={tour.dismiss}/>)}
+    </div>
   </aside>
 }

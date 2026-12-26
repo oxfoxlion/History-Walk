@@ -1,3 +1,4 @@
+import {announceMobilePanel,useCompactLayout,MobileReadingModal} from './MobileLayout'
 import {useEffect,useId,useRef,useState} from 'react'
 import './city-history-scroll.css'
 
@@ -15,7 +16,9 @@ const chapters=[
 
 const narrowQuery='(max-width: 1000px), (max-height: 620px)'
 export function CityHistoryScroll(){
+ const compact=useCompactLayout()
  const [expanded,setExpanded]=useState(()=>!window.matchMedia(narrowQuery).matches)
+ useEffect(()=>{if(!compact)return;setExpanded(false);const close=(e:Event)=>{if((e as CustomEvent<string>).detail!=='history')setExpanded(false)};window.addEventListener('history-walk:mobile-panel',close);return()=>window.removeEventListener('history-walk:mobile-panel',close)},[compact])
  const panelId=useId()
  const paper=useRef<HTMLDivElement>(null)
  useEffect(()=>{
@@ -24,17 +27,21 @@ export function CityHistoryScroll(){
   media.addEventListener('change',resize)
   return()=>media.removeEventListener('change',resize)
  },[])
- return <aside className={'city-history-scroll'+(expanded?' is-expanded':'')} aria-label="佛羅倫斯城市歷史" onKeyDown={e=>e.stopPropagation()}>
-   <button className="city-history-handle" type="button" aria-expanded={expanded} aria-controls={panelId} onClick={()=>setExpanded(v=>!v)}>
-    <span className="city-history-icon" aria-hidden="true">❧</span><span><small>CHRONICA FIRENZE</small><strong>城市歷史卷軸</strong></span><span className="city-history-chevron" aria-hidden="true">{expanded?'−':'＋'}</span>
-   </button>
-   <div id={panelId} ref={paper} className="city-history-paper" hidden={!expanded} tabIndex={expanded?0:-1} aria-label="城市歷史年代，向下捲動閱讀">
+ const content=<>
     <div className="city-history-intro"><span aria-hidden="true">✦</span><p>從古羅馬街道、商業共和國到文藝復興的藝術之都，沿著時光閱讀腳下的佛羅倫斯。</p><small>九段歷史・點開來源了解更多</small></div>
     <ol className="city-history-timeline">
      {chapters.map(c=><li key={c.date}><time>{c.date}</time><h2>{c.title}</h2><p>{c.text}</p>{c.date==='1532–1565'&&<p className="city-history-corridor-note">┄ 地圖紫色虛線：瓦薩里空中走廊（歷史連接，非地面步道）。</p>}<div className="city-history-sources">{c.sources.map(([title,url])=><a key={url} href={url} target="_blank" rel="noreferrer">{title} ↗</a>)}</div></li>)}
     </ol>
     <div className="city-history-end"><span aria-hidden="true">❦</span><p>今昔交會，故事仍在繼續。</p><button type="button" onClick={()=>paper.current?.scrollTo({top:0})}>回到卷首 ↑</button></div>
+ </>
+ return <aside className={'city-history-scroll'+(expanded?' is-expanded':'')} aria-label="佛羅倫斯城市歷史" onKeyDown={e=>e.stopPropagation()}>
+   <button className="city-history-handle" type="button" aria-expanded={expanded} aria-controls={panelId} onClick={()=>{if(compact&&!expanded)announceMobilePanel('history');setExpanded(v=>!v)}}>
+    <span className="city-history-icon" aria-hidden="true">❧</span><span><small>CHRONICA FIRENZE</small><strong>城市歷史卷軸</strong></span><span className="city-history-chevron" aria-hidden="true">{expanded?'−':'＋'}</span>
+   </button>
+   <div id={panelId} ref={compact?undefined:paper} className="city-history-paper" hidden={!expanded||compact} tabIndex={expanded&&!compact?0:-1} aria-label="城市歷史年代，向下捲動閱讀">
+    {!compact&&content}
    </div>
-   {expanded&&<div className="city-history-roller" aria-hidden="true"/>}
+   {compact&&expanded&&<MobileReadingModal title="城市歷史卷軸" kicker="CHRONICA FIRENZE" bodyRef={paper} onClose={()=>setExpanded(false)}><div className="mobile-history-paper">{content}</div></MobileReadingModal>}
+   {expanded&&!compact&&<div className="city-history-roller" aria-hidden="true"/>}
  </aside>
 }

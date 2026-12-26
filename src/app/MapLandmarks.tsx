@@ -1,3 +1,4 @@
+import {useMobileDisclosure} from './MobileLayout'
 import { useEffect, useRef, useState } from 'react'
 import { STOPS } from './TourCatalog'
 import {piazzaleView,boboliSummit} from '../content/overview-points'
@@ -44,7 +45,8 @@ function labelPositions(x:number,y:number,w:number,h:number,gap:number):Box[]{
 const glyph=(kind:MapLandmark['kind'])=>({historic:'◆',transport:'▰',market:'▦',garden:'✿',bridge:'▬'})[kind]
 
 /** DOM layer in the overview: labels follow the actual camera projection. */
-export function MapLandmarks({project,onSelect,revision}:{project:Projector;onSelect:(x:number,z:number)=>void;revision?:number}){
+export function MapLandmarks({project,onSelect,revision,compact=false}:{project:Projector;onSelect:(x:number,z:number)=>void;revision?:number;compact?:boolean}){
+ const picker=useMobileDisclosure('landmarks',compact)
  const host=useRef<HTMLDivElement>(null)
  const [markers,setMarkers]=useState<Marker[]>([])
  const last=useRef('')
@@ -84,12 +86,19 @@ export function MapLandmarks({project,onSelect,revision}:{project:Projector;onSe
   if(observer&&host.current){observer.observe(host.current);for(const el of host.current.parentElement!.querySelectorAll('.brand,.panel,.zoom,footer,.city-history-scroll'))observer.observe(el)}
   return()=>{cancelAnimationFrame(raf);observer?.disconnect()}
  },[project,revision])
- return <div ref={host} className="map-landmarks" aria-label="重要地點">
+ return <><div ref={host} className="map-landmarks" aria-label="重要地點">
   {markers.map(m=><div key={m.place.id} className={'map-landmark '+m.place.kind} data-landmark-id={m.place.id}>
    <button type="button" className="map-landmark-pin" style={{left:m.x,top:m.y}} title={m.place.name+' · '+m.place.italian+'（點擊前往）'} aria-label={'前往'+m.place.name+' '+m.place.italian} onClick={()=>onSelect(m.place.visit?.x??m.place.x,m.place.visit?.z??m.place.z)}>{glyph(m.place.kind)}</button>
-   {m.label&&<button type="button" tabIndex={-1} aria-hidden="true" className="map-landmark-label" style={{left:m.label.left,top:m.label.top,width:m.label.right-m.label.left,height:m.label.bottom-m.label.top}} onClick={()=>onSelect(m.place.visit?.x??m.place.x,m.place.visit?.z??m.place.z)}>{m.place.short}</button>}
+   {!compact&&m.label&&<button type="button" tabIndex={-1} aria-hidden="true" className="map-landmark-label" style={{left:m.label.left,top:m.label.top,width:m.label.right-m.label.left,height:m.label.bottom-m.label.top}} onClick={()=>onSelect(m.place.visit?.x??m.place.x,m.place.visit?.z??m.place.z)}>{m.place.short}</button>}
   </div>)}
  </div>
+ {compact&&<aside className="mobile-landmark-picker">
+  <button type="button" className="mobile-landmark-toggle" aria-label="景點清單" aria-expanded={picker.open} onClick={picker.toggle}>{picker.open?'× 景點':'⌖ 景點'}</button>
+  <div className="mobile-landmark-list" hidden={!picker.open} onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape')picker.close()}}>
+   {MAP_LANDMARKS.map(place=><button key={place.id} type="button" data-visit-id={place.id} onClick={()=>{picker.close();onSelect(place.visit?.x??place.x,place.visit?.z??place.z)}}><strong>{place.name}</strong><small>{place.italian}</small></button>)}
+  </div>
+ </aside>}
+ </>
 }
 
 /** Position is always anchored to the live player; near a clipped edge,

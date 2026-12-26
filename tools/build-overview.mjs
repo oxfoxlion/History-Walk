@@ -5,8 +5,8 @@ import {ShapeUtils,Vector2,Color} from 'three'
 const sources=['florence','florence-hill-district','florence-hill-seam-restore','florence-hill-buildings-refinement','florence-landscape','florence-hill-terrain','pitti-plaza-terrain']
 const hash=createHash('sha256').update(readFileSync('tools/build-overview.mjs'));for(const n of sources)hash.update(readFileSync('src/content/'+n+'.json'))
 const sourceHash=hash.digest('hex')
-const outFile='public/models/florence-overview.bin.gz',gridFile='src/content/overview-grid.json'
-if(existsSync(outFile)&&existsSync(gridFile)&&JSON.parse(readFileSync(gridFile,'utf8')).sourceHash===sourceHash){console.log('Overview geometry up to date');process.exit(0)}
+const outFile='public/models/florence-overview.bin.gz',gridFile='src/content/overview-grid.json',mobileFile='public/models/florence-overview-mobile.json.gz',mobileRawFile='public/models/florence-overview-mobile.json'
+if(existsSync(outFile)&&existsSync(gridFile)&&existsSync(mobileFile)&&existsSync(mobileRawFile)&&JSON.parse(readFileSync(gridFile,'utf8')).sourceHash===sourceHash){console.log('Overview geometry up to date');process.exit(0)}
 const load=n=>JSON.parse(readFileSync('src/content/'+n+'.json','utf8').replace(/^\uFEFF/,''))
 const city=load('florence'),hills=load('florence-hill-district'),seam=load('florence-hill-seam-restore'),ref=load('florence-hill-buildings-refinement'),land=load('florence-landscape'),dem=load('florence-hill-terrain'),pitti=load('pitti-plaza-terrain')
 const [xmin,nmin,xmax,nmax]=city.bounds,zmin=-nmax,zmax=-nmin
@@ -61,3 +61,34 @@ const out=Buffer.concat([header,P,C,pad,I]);writeFileSync(outFile,gzipSync(out,{
 writeFileSync(gridFile,JSON.stringify({sourceHash,bounds:city.bounds,spawn:city.spawn,nx,nz,dx,dz,heights:heights.map(h=>Math.round(h*10)),count,roofMeshes}))
 writeFileSync('src/content/overview-points.ts','/* Generated from the current municipal/OSM hill dataset. */\nexport const piazzaleView='+JSON.stringify(hills.piazzale.view)+'\nexport const boboliSummit='+JSON.stringify(hills.boboli)+'\n')
 console.log(JSON.stringify({count,roofMeshes,vertices:positions.length/3,triangles:indices.length/3,bytes:out.length}))
+
+
+// Phone overview: compact vector paths from exactly the same footprints.
+// It is deliberately top-down Canvas2D, not a WebGL scene; the full 3D game
+// still loads on user intent. Quantize to 0.5m for compact source paths.
+function pathRing(r,closed=true){
+ const points=r.map(([x,n])=>[Math.round(x*2)/2,Math.round(-n*2)/2])
+ return points.map(([x,z],i)=>(i?'L':'M')+x+','+z).join('')+(closed?'Z':'')
+}
+function polygonPath(rings){
+ return rings.map((r,i)=>{const area=r.reduce((sum,a,j)=>{const b=r[(j+1)%r.length];return sum+a[0]*b[1]-a[1]*b[0]},0);return pathRing((area>=0)!==(i>0)?r:r.slice().reverse())}).join('')
+}
+const mobileRoofGroups=new Map()
+for(const b of buildingList){
+ const a=b.polygons[0][0][0],key=b.id+'@'+Math.round(a[0]*1000)+','+Math.round(a[1]*1000),r=ref.records[key]??seam.records[key],hash=[...b.id].reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,0)
+ const roof=r?.roofColor??b.roofColor??fallback[hash%fallback.length]
+ const col=roof.match(/^#[0-9a-f]{6}$/i)?'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(roof.slice(i,i+2),16)/22)*22).toString(16).padStart(2,'0')).join(''):'#bd9383'
+ const paths=mobileRoofGroups.get(col)||[];paths.push(b.polygons.map(polygonPath).join(''));mobileRoofGroups.set(col,paths)
+}
+const mobile={
+ version:1,bounds:city.bounds,count:buildingList.length,
+ buildings:[...mobileRoofGroups].map(([color,paths])=>[color,paths.join('')]),
+ green:[...land.green,...hills.greens].map(g=>polygonPath(g.rings)).join(''),
+ water:land.water.map(r=>polygonPath([r])).join(''),
+ bridges:land.bridges.map(b=>polygonPath(b.rings)).join(''),
+ roads:[...land.streets,...hills.paths].filter(r=>r.points?.length>1).map(r=>pathRing(r.points,false)).join('')
+}
+const mobileJSON=Buffer.from(JSON.stringify(mobile)),packedMobile=gzipSync(mobileJSON,{level:9})
+writeFileSync(mobileFile,packedMobile)
+writeFileSync(mobileRawFile,mobileJSON)
+console.log('Mobile overview '+mobile.count+' footprints, '+packedMobile.length+' compressed bytes')

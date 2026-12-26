@@ -1,4 +1,5 @@
 import {TowerClimb,type TowerProgress} from './TowerClimb'
+import {nearCornerFactor,walkCameraNear,distanceToEdges} from './WalkCameraClearance'
 import * as THREE from 'three'
 import {vasariReplacedBuildingIds} from './VasariExterior'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -35,6 +36,7 @@ import {dialogueLook,dialogueShoulders,dialogueFrameTarget,dialogueShoulderClear
 import {clickWalkRoute,validateClickWalk,type ClickPoint} from './ClickWalk'
 import {indoorRoute} from './IndoorRoute'
 import {manualSpeed,movementStep,routeMovementStep,moveInsideSwept,type MoveSpeed} from './Movement'
+import {isMobileResourceDevice,renderRatio,mobileDetailPlan,modelStats,MOBILE_PROFILE_BASELINE} from './MobileResources'
 export {MOVE_SPEEDS,type MoveSpeed} from './Movement'
 
 export type Mode = 'map' | 'walk' | 'fly'
@@ -156,6 +158,16 @@ function farFacade(rings:number[][][],h:number){
 }
 export class WalkWorld {
   private renderer: THREE.WebGLRenderer
+  private readonly mobileResources=isMobileResourceDevice()
+  private webglLost=false
+  private mobileLandmarks=new Map<string,VisualAsset>()
+  private desiredLandmarks=new Set<string>()
+  private mobilePending?:Promise<void>
+  private mobileRequest?:AbortController
+  private mobileLoadingName?:string
+  private mobileFailed=new Set<string>()
+  private mobileWasHighFlight=false
+  private mobileTextureResizes=new WeakMap<object,HTMLCanvasElement>()
   private scene=new THREE.Scene()
   private weather?:CityWeather
   setWeather(state:WeatherState){this.weather?.setState(state,this.mode);if(this.insideScene&&this.insidePlace)this.weather?.applyInterior(this.insideScene,this.insidePlace.id==='uffizi'||!!this.insidePlace.tower);this.dirty=true}
@@ -171,6 +183,7 @@ export class WalkWorld {
   private thirdPerson=false
   private autoRoute:AutoRoute|null=null
   private cameraBoom=new THREE.Vector3()
+  private cameraCollisionBall?:RAPIER.Ball
   private cameraAnchor=new THREE.Vector3()
   private cameraOrbit=new THREE.Euler(0,0,0,'YXZ')
   private mapCamera=new THREE.OrthographicCamera(-1,1,1,-1,0.1,5000)
@@ -267,14 +280,17 @@ export class WalkWorld {
     // has loaded. A failed portal transition leaves the visitor in place.
     if(this.disposed||this.enteringInside||(this.insideScene&&!throughPortal))return false
     this.cancelAutoRoute();this.resetAction();this.enteringInside=true;this.clearKeys()
+    // Do not decode an interior on top of an entire exterior district. Wait
+    // for the single mobile request to finish abort/cleanup before loading.
+    if(this.mobileResources){this.releaseMobileExterior();await this.mobilePending;if(this.disposed||this.webglLost){this.enteringInside=false;return false}}
     const loaded=await Promise.all([place.model,...(place.extraModels??[])].map(file=>this.loadStreetDetail(file,false)))
     this.enteringInside=false
-    if(this.disposed||loaded.some(a=>!a)){for(const a of loaded)if(a)this.releaseAsset(a);return false}
+    if(this.disposed||this.webglLost||loaded.some(a=>!a)){for(const a of loaded)if(a)this.releaseAsset(a);this.refreshTiles(true);return false}
     const object=new THREE.Group(),resources=new Set<VisualResource>()
     for(const a of loaded){if(a){object.add(a.object);for(const resource of a.resources)resources.add(resource)}}
     const asset={object,resources}
     const vasariView=place.id==='uffizi'?new VasariWindowView(stripVasariLegacyExterior(object,resources)):undefined
-    if(this.insideAsset){this.insideScene?.remove(this.insideAsset.object);this.insideAsset.resources.forEach(r=>r.dispose())}
+    if(this.insideAsset)this.releaseAsset(this.insideAsset)
     this.historicCharacters?.dispose();this.historicCharacters=undefined;this.indoorCrowd?.dispose();this.indoorCrowd=undefined
     this.vasariView?.dispose();this.insideAsset=asset;this.vasariView=vasariView
     const s=new THREE.Scene();s.background=new THREE.Color((place.id==='uffizi'||place.tower)?'#c6d9e5':'#6f6b62')
@@ -288,7 +304,7 @@ export class WalkWorld {
     this.outdoorCrowd?.setVisible(false)
     // The Vasari windows use the same bounded exterior tiles. Other interiors
     // continue releasing outdoor detail, as before.
-    if(!vasariView){for(const a of this.tileAssets.values())this.releaseAsset(a);this.tileAssets.clear();this.desiredTiles.clear()}
+    if(!vasariView){if(this.mobileResources)this.releaseMobileExterior();else{for(const a of this.tileAssets.values())this.releaseAsset(a);this.tileAssets.clear();this.desiredTiles.clear()}}
     this.lastTilePose=null;this.updateShellVisibility()
     const spawn=throughPortal&&place.portalSpawn?place.portalSpawn:place.spawn
     this.insidePos={x:spawn[0],z:spawn[1]};this.avatar.snap(this.insidePos.x,this.insidePos.z);this.yaw=place.yaw;this.pitch=.08;this.walkCamera.zoom=1;this.walkCamera.updateProjectionMatrix()
@@ -298,7 +314,7 @@ export class WalkWorld {
     if(!this.insideScene)return
     this.cancelAutoRoute();this.clearKeys()
     const place=this.insidePlace??DUOMO,otherExit=other?place.otherExit:undefined
-    if(this.insideAsset){this.insideScene.remove(this.insideAsset.object);this.insideAsset.resources.forEach(r=>r.dispose())}
+    if(this.insideAsset)this.releaseAsset(this.insideAsset)
     this.historicCharacters?.dispose();this.historicCharacters=undefined;this.indoorCrowd?.dispose();this.indoorCrowd=undefined;this.outdoorCrowd?.setVisible(this.mode!=='map');this.outdoorHistoricCharacters?.setVisible(this.mode==='walk')
     this.insideScene=null;this.insideAsset=null;this.insidePlace=null;this.towerClimb=null;this.vasariView?.dispose();this.vasariView=undefined;this.lastTilePose=null
     const dest=otherExit?{x:otherExit.worldX,z:otherExit.worldZ}:place.entrance
@@ -330,10 +346,11 @@ export class WalkWorld {
   private onError:(message:string)=>void
   constructor(private host:HTMLElement, onFps:(n:number)=>void,onError:(message:string)=>void,private onPose:(pose:PlayerPose)=>void,private onMapSelect:(x:number,z:number)=>void, private onPerspectiveChange?:(thirdPerson:boolean)=>void,private onActionChange?:(action:"walk"|"sit"|"jump")=>void,private onFlightChange?:(info:FlightInfo)=>void) {
     this.onFps=onFps; this.onError=onError
-    this.renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true,powerPreference:'low-power',alpha:false})
+    this.renderer=new THREE.WebGLRenderer({antialias:!this.mobileResources,logarithmicDepthBuffer:true,powerPreference:'low-power',alpha:false})
     this.renderer.outputColorSpace=THREE.SRGBColorSpace
     this.renderer.setClearColor('#eadfc9')
     this.renderer.domElement.className='world-canvas map-mode'
+    this.renderer.domElement.dataset.resourceProfile=this.mobileResources?'mobile':'desktop'
     this.renderer.domElement.setAttribute('aria-label','佛羅倫斯街區 3D 原型')
     host.appendChild(this.renderer.domElement)
     this.resizeObserver=new ResizeObserver(()=>this.resize())
@@ -364,47 +381,80 @@ export class WalkWorld {
     this.weather=new CityWeather(this.scene,this.renderer,{hemi,ambient,sun},riverParapets)
     const parts:THREE.BufferGeometry[]=[],visualOnly:THREE.BufferGeometry[]=[]
     const shellParts=new Map<string,THREE.BufferGeometry[]>(),farParts=new Map<string,THREE.BufferGeometry[]>()
+    const shellMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});this.disposables.push(shellMat)
+    type ShellJob={polygon:number[][][];depth:number;color:THREE.Color;collision:boolean}
+    const mobileJobs=new Map<string,ShellJob[]>(),collisionChunks:Float32Array[]=[]
+    const mobileRoofColor=new THREE.Color('#b88b71')
+    const extrude=(polygon:number[][][],depth:number)=>{
+      const g=new THREE.ExtrudeGeometry(makeShape(polygon),{depth,bevelEnabled:false,steps:1,curveSegments:1})
+      g.rotateX(-Math.PI/2);return g
+    }
+    const collisionOnly=(polygon:number[][][],depth:number,color:number)=>{
+      const g=extrude(polygon,depth)
+      if(this.mobileResources){collisionChunks.push(g.getAttribute('position').array as Float32Array);g.dispose()}
+      else{g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count*3).fill(color),3));parts.push(g)}
+    }
+    const visual=(job:ShellJob)=>{
+      const g=extrude(job.polygon,job.depth),count=g.getAttribute('position').count,normal=g.getAttribute('normal')
+      const colors=this.mobileResources?new Uint8Array(count*3):new Float32Array(count*3)
+      const colorScale=this.mobileResources?255:1
+      for(let i=0;i<count;i++){const c=this.mobileResources&&normal.getY(i)>.65?mobileRoofColor:job.color;colors[i*3]=c.r*colorScale;colors[i*3+1]=c.g*colorScale;colors[i*3+2]=c.b*colorScale}
+      g.setAttribute('color',new THREE.BufferAttribute(colors,3,this.mobileResources))
+      if(this.mobileResources){g.deleteAttribute('uv');if(job.collision)collisionChunks.push(g.getAttribute('position').array as Float32Array)}
+      else if(job.collision)parts.push(g);else visualOnly.push(g)
+      return g
+    }
+    const attachShell=(name:string,group:THREE.BufferGeometry[])=>{
+      const geometry=mergeGeometries(group)
+      if(!geometry)return
+      const mesh=new THREE.Mesh(geometry,shellMat);this.shellMeshes.set(name,mesh);this.scene.add(mesh);this.disposables.push(geometry)
+    }
     city.buildings.forEach((building,index)=>{
       // These mapped parts are elevated corridor-only geometry, not solid ground buildings.
       if(vasariReplacedBuildingIds.has(building.id))return
       const alternateCollision=building.id===stationId?stationWallCollisionPolygons:(building as {collisionPolygons?:number[][][][]}).collisionPolygons
-      if(alternateCollision)for(const polygon of alternateCollision){
-        const g=new THREE.ExtrudeGeometry(makeShape(polygon),{depth:building.height,bevelEnabled:false,steps:1,curveSegments:1});g.rotateX(-Math.PI/2)
-        const count=g.getAttribute('position').count;const colors=new Float32Array(count*3).fill(.7)
-        g.setAttribute('color',new THREE.BufferAttribute(colors,3));parts.push(g)
-      }
-      for(const polygon of building.polygons) {
-        const g=new THREE.ExtrudeGeometry(makeShape(polygon),{depth:building.height+(building.id===pitti.building.id?PITTI_RAISE:0),bevelEnabled:false,steps:1,curveSegments:1})
-        g.rotateX(-Math.PI/2)
-        const count=g.getAttribute('position').count
+      if(alternateCollision)for(const polygon of alternateCollision)collisionOnly(polygon,building.height,.7)
+      for(const polygon of building.polygons){
         const colorTag=(building as {['building:colour']?:string})['building:colour'];const rgb=new THREE.Color(colorTag&&/^#[0-9a-f]{6}$/i.test(colorTag)?colorTag:palette[index%palette.length])
-        const colors=new Float32Array(count*3)
-        for(let i=0;i<count;i++) { colors[i*3]=rgb.r;colors[i*3+1]=rgb.g;colors[i*3+2]=rgb.b }
-        g.setAttribute('color',new THREE.BufferAttribute(colors,3))
-        if(alternateCollision)visualOnly.push(g);else parts.push(g)
-        const ring=polygon[0]
-        const x0=Math.min(...ring.map(p=>p[0])),x1=Math.max(...ring.map(p=>p[0])),y0=Math.min(...ring.map(p=>p[1])),y1=Math.max(...ring.map(p=>p[1]))
+        const job={polygon,depth:building.height+(building.id===pitti.building.id?PITTI_RAISE:0),color:rgb,collision:!alternateCollision}
+        const ring=polygon[0],x0=Math.min(...ring.map(p=>p[0])),x1=Math.max(...ring.map(p=>p[0])),y0=Math.min(...ring.map(p=>p[1])),y1=Math.max(...ring.map(p=>p[1]))
         const key=sanLorenzo.buildingIds.includes(building.id)?'san-lorenzo':novellaBasilica.buildingIds.includes(building.id)?'novella-basilica':building.id===pitti.building.id?'pitti':building.id==='osmStation3324492'?'station':building.id==='osmW480015428'?'market':arnoFacades.renderIds.includes(building.id)?'arno-facades':uffiziExterior.renderIds.includes(building.id)?'uffizi':landmarks.buildingIds.includes(building.id)?'historic-landmarks':building.id==='csEdiId_397'||building.id==='csEdiId_362'||building.id==='osmW251650632'?'duomo':x0<82&&x1>-82&&y0<82&&y1>-82?'pilot':'florence-tile-'+Math.floor((x0+x1)/400)+'-'+Math.floor((y0+y1)/400)+'.glb'
-        const group=shellParts.get(key)??[]
-        group.push(g);if(!['duomo','historic-landmarks','pitti','station','uffizi','market','arno-facades','novella-basilica','san-lorenzo'].includes(key)){const lod=farFacade(polygon,building.height);if(lod){const list=farParts.get(key)??[];list.push(lod);farParts.set(key,list);visualOnly.push(lod)}}shellParts.set(key,group)
+        if(this.mobileResources){const jobs=mobileJobs.get(key)??[];jobs.push(job);mobileJobs.set(key,jobs)}
+        else{
+          const group=shellParts.get(key)??[];group.push(visual(job));shellParts.set(key,group)
+          if(!['duomo','historic-landmarks','pitti','station','uffizi','market','arno-facades','novella-basilica','san-lorenzo'].includes(key)){const lod=farFacade(polygon,building.height);if(lod){const list=farParts.get(key)??[];list.push(lod);farParts.set(key,list);visualOnly.push(lod)}}
+        }
       }
     })
-    for(const polygon of stationTrainCollisionPolygons){
-      const g=new THREE.ExtrudeGeometry(makeShape(polygon),{depth:4.2,bevelEnabled:false,steps:1,curveSegments:1});g.rotateX(-Math.PI/2)
-      g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count*3).fill(.4),3));parts.push(g)
+    for(const polygon of stationTrainCollisionPolygons)collisionOnly(polygon,4.2,.4)
+    // On handhelds merge each cell as it is authored, and free its source
+    // normals/colors before building the next cell. Keep only the positions
+    // needed by exact existing physics (no weakened/coarse collision).
+    if(this.mobileResources){
+      let batch=0
+      for(const [name,jobs] of mobileJobs){
+        const group=jobs.map(visual)
+        attachShell(name,group);group.forEach(g=>g.dispose());group.length=0
+        mobileJobs.delete(name)
+        if(++batch%5===0){await new Promise<void>(resolve=>setTimeout(resolve,0));if(this.disposed||this.webglLost)return}
+      }
     }
-    const merged=mergeGeometries(parts)
-    const shellMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});this.disposables.push(shellMat)
-    for(const [name,group] of shellParts){
-      const geometry=mergeGeometries(group)
-      if(!geometry)continue
-      const mesh=new THREE.Mesh(geometry,shellMat);this.shellMeshes.set(name,mesh);this.scene.add(mesh);this.disposables.push(geometry)
-    }
+    const merged=this.mobileResources?(()=>{
+      const length=collisionChunks.reduce((sum,array)=>sum+array.length,0)
+      if(!length)return null
+      const position=new Float32Array(length);let offset=0
+      for(const array of collisionChunks){position.set(array,offset);offset+=array.length}
+      collisionChunks.length=0
+      const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(position,3));return geometry
+    })():mergeGeometries(parts)
+    for(const [name,group] of shellParts)attachShell(name,group)
     const farMat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});this.disposables.push(farMat);this.weather.registerMaterial(farMat,'farWindow')
     for(const [name,group] of farParts){const geometry=mergeGeometries(group);if(!geometry)continue;const mesh=new THREE.Mesh(geometry,farMat);mesh.visible=false;this.farDetailMeshes.set(name,mesh);this.scene.add(mesh);this.disposables.push(geometry)}
-    parts.forEach(g=>g.dispose());visualOnly.forEach(g=>g.dispose())
+    parts.forEach(g=>g.dispose());visualOnly.forEach(g=>g.dispose());parts.length=0;visualOnly.length=0;shellParts.clear();farParts.clear()
     if(!merged)throw new Error('建築幾何合併失敗')
     this.geometry=merged
+    this.renderer.domElement.dataset.collisionBufferBytes=String(Object.values(merged.attributes).reduce((sum,a)=>sum+a.array.byteLength,0))
+    this.renderer.domElement.dataset.shellBufferBytes=String([...this.shellMeshes.values()].reduce((sum,m)=>sum+Object.values(m.geometry.attributes).reduce((n,a)=>n+a.array.byteLength,0),0))
     const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})
     this.disposables.push(merged,mat)
     this.buildingMesh=new THREE.Mesh(merged,mat);this.buildingMesh.visible=false;this.scene.add(this.buildingMesh)
@@ -443,14 +493,14 @@ export class WalkWorld {
     this.addTransitMap()
     await this.loadTextures()
     this.updateGroundStyle()
-    this.landscape=new CityLandscape(this.scene,this.sharedTextures.paving);this.landscape.mode(this.mode==="map")
+    this.landscape=new CityLandscape(this.scene,this.sharedTextures.paving,this.mobileResources);this.landscape.mode(this.mode==="map")
     this.hiddenMemorials=addHeritageSecrets(this.scene,this.disposables);this.hiddenMemorials.visible=this.mode==='walk'
     this.weather.registerObject(this.scene)
     this.outdoorCrowd=new CityPeople(this.scene,outdoorPeople(isWalkable),plazaHeight);this.outdoorCrowd.setVisible(this.mode!=='map')
     this.outdoorHistoricCharacters=new HistoricCharacters(this.scene,null,isWalkable,groundHeight);this.outdoorHistoricCharacters.setVisible(false)
-    await Promise.all(['florence-street-pilot.glb','florence-street-shops.glb','florence-duomo-exterior.glb',landmarks.file,uffiziExterior.model,arnoFacades.model,pitti.model,novellaBasilica.model,sanLorenzo.model,'florence-smn-station.glb',stationModel,'florence-mercato-centrale.glb','florence-accademia-exterior.glb','florence-signoria-statues.glb','florence-signoria-edicola.glb','florence-smn-edicola.glb','florence-piazzale-david.glb','florence-david.glb',tiles.roof.file].map(name=>this.loadStreetDetail(name)))
+    if(!this.mobileResources)await Promise.all(['florence-street-pilot.glb','florence-street-shops.glb','florence-duomo-exterior.glb',landmarks.file,uffiziExterior.model,arnoFacades.model,pitti.model,novellaBasilica.model,sanLorenzo.model,'florence-smn-station.glb',stationModel,'florence-mercato-centrale.glb','florence-accademia-exterior.glb','florence-signoria-statues.glb','florence-signoria-edicola.glb','florence-smn-edicola.glb','florence-piazzale-david.glb','florence-david.glb',tiles.roof.file].map(name=>this.loadStreetDetail(name)))
     // Piazza Duomo is classified from its real road/plaza outlines in RoadSurface.
-    this.refreshTiles(true)
+    this.refreshTiles(true);this.reportResourceStats()
   }
   private addTransitMap(){
     const positions:number[]=[]
@@ -471,7 +521,8 @@ export class WalkWorld {
         if(this.disposed){t.dispose();return}
         t.colorSpace=THREE.SRGBColorSpace
         t.wrapS=t.wrapT=THREE.RepeatWrapping
-        t.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy())
+        t.anisotropy=Math.min(this.mobileResources?2:4,this.renderer.capabilities.getMaxAnisotropy())
+        this.limitMobileTexture(t,512)
         this.sharedTextures[name]=t;this.disposables.push(t)
       }catch(e){console.warn('Texture fallback',name,e)}
     }))
@@ -525,9 +576,24 @@ export class WalkWorld {
     }
     this.dirty=true
   }
-  private async loadStreetDetail(name:string,resident=true):Promise<VisualAsset|null>{
+  private limitMobileTexture(texture:THREE.Texture,max=768){
+    if(!this.mobileResources)return
+    const image=texture.image as (CanvasImageSource&{width:number;height:number})|undefined
+    if(!image||Math.max(image.width,image.height)<=max)return
+    const cached=this.mobileTextureResizes.get(image)
+    if(cached){texture.image=cached;texture.needsUpdate=true;return}
+    const canvas=document.createElement('canvas'),scale=max/Math.max(image.width,image.height)
+    canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale))
+    const ctx=canvas.getContext('2d')
+    if(!ctx)return
+    try{ctx.drawImage(image,0,0,canvas.width,canvas.height);this.mobileTextureResizes.set(image,canvas);texture.image=canvas;texture.needsUpdate=true}catch{/* retain a usable original texture */}
+  }
+  private async loadStreetDetail(name:string,resident=true,signal?:AbortSignal):Promise<VisualAsset|null>{
     try{
-      const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(import.meta.env.BASE_URL+'models/'+name)
+      const base=import.meta.env.BASE_URL+'models/',loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+      // Mobile streaming cancels obsolete network transfers after a teleport.
+      // Decode itself may finish, but stale results will never enter the scene.
+      const gltf=signal?await (async()=>{const response=await fetch(base+name,{signal});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.arrayBuffer();if(signal.aborted)throw new DOMException('Aborted','AbortError');return loader.parseAsync(data,base)})():await loader.loadAsync(base+name)
       const resources=new Set<VisualResource>()
       gltf.scene.traverse(o=>{
         if(!(o instanceof THREE.Mesh))return
@@ -540,15 +606,67 @@ export class WalkWorld {
         if(!this.disposed)this.textureMesh(o,name)
         if(name==='florence-street-pilot.glb'&&o.name==='Pilot paving')o.visible=false
       })
-      if(this.disposed){resources.forEach(r=>r.dispose());return null}
+      if(this.mobileResources){
+        const resized=new Set<ImageBitmap>()
+        resources.forEach(r=>{if(r instanceof THREE.Texture){const before=r.image;this.limitMobileTexture(r);if(before!==r.image&&typeof ImageBitmap!=='undefined'&&before instanceof ImageBitmap)resized.add(before)}})
+        resized.forEach(image=>image.close())
+      }
+      if(this.disposed||this.webglLost||signal?.aborted){this.releaseAsset({object:gltf.scene,resources});return null}
       if(name===pitti.model)gltf.scene.position.y=PITTI_RAISE
       const asset={object:gltf.scene,resources}
       if(resident||name.startsWith('florence-tile-'))this.weather?.registerObject(gltf.scene)
       if(resident){this.disposables.push(...resources);this.assets.set(name,gltf.scene);this.scene.add(gltf.scene);this.dirty=true}
       return asset
-    }catch(e){console.warn('Street detail fallback',name,e);return null}
+    }catch(e){if(!signal?.aborted&&!this.disposed&&!this.webglLost)console.warn('Street detail fallback',name,e);return null}
   }
-  private releaseAsset(asset:VisualAsset){this.scene.remove(asset.object);asset.resources.forEach(r=>r.dispose())}
+  private releaseAsset(asset:VisualAsset){
+    asset.object.removeFromParent()
+    const images=new Set<ImageBitmap>()
+    asset.resources.forEach(r=>{if(r instanceof THREE.Texture&&typeof ImageBitmap!=='undefined'&&r.image instanceof ImageBitmap)images.add(r.image);r.dispose()})
+    images.forEach(image=>image.close())
+  }
+  private reportResourceStats(){
+    const canvas=this.renderer.domElement,d=canvas.dataset,landmarks=modelStats(this.assets.keys()),tiles=modelStats(this.tileAssets.keys())
+    d.residentLandmarks=String(landmarks.count);d.residentTiles=String(tiles.count)
+    d.residentDecodedBytes=String(landmarks.decoded+tiles.decoded);d.residentTriangles=String(landmarks.triangles+tiles.triangles)
+    d.baselineDecodedBytes=String(MOBILE_PROFILE_BASELINE)
+    d.residentModels=[...this.assets.keys(),...this.tileAssets.keys()].join(',')
+    d.gpuGeometries=String(this.renderer.info.memory.geometries);d.gpuTextures=String(this.renderer.info.memory.textures);d.drawCalls=String(this.renderer.info.render.calls)
+  }
+  private releaseMobileExterior(){
+    this.desiredLandmarks.clear();this.desiredTiles.clear();this.mobileFailed.clear();this.mobileRequest?.abort()
+    for(const [name,asset] of this.mobileLandmarks){this.releaseAsset(asset);this.assets.delete(name)}
+    this.mobileLandmarks.clear()
+    for(const asset of this.tileAssets.values())this.releaseAsset(asset)
+    this.tileAssets.clear();this.updateShellVisibility();this.reportResourceStats();this.dirty=true
+  }
+  private pumpMobileDetails(){
+    if(this.mobilePending||this.disposed||this.webglLost||this.enteringInside)return
+    const landmark=[...this.desiredLandmarks].find(n=>!this.mobileLandmarks.has(n)&&!this.mobileFailed.has(n))
+    const name=landmark??[...this.desiredTiles].find(n=>!this.tileAssets.has(n)&&!this.mobileFailed.has(n))
+    if(!name)return
+    const request=new AbortController();this.mobileRequest=request;this.mobileLoadingName=name
+    this.mobilePending=this.loadStreetDetail(name,false,request.signal).then(asset=>{
+      const wanted=landmark?this.desiredLandmarks.has(name):this.desiredTiles.has(name)
+      if(!asset){if(!request.signal.aborted&&wanted)this.mobileFailed.add(name);return}
+      if(this.disposed||this.webglLost||request.signal.aborted||!wanted||this.enteringInside){this.releaseAsset(asset);return}
+      if(landmark){this.weather?.registerObject(asset.object);this.mobileLandmarks.set(name,asset);this.assets.set(name,asset.object)}
+      else this.tileAssets.set(name,asset)
+      this.scene.add(asset.object);this.updateShellVisibility();this.reportResourceStats();this.dirty=true
+    }).finally(()=>{
+      this.mobilePending=undefined;this.mobileRequest=undefined;this.mobileLoadingName=undefined
+      this.pumpMobileDetails()
+    })
+  }
+  private refreshMobileDetails(p:{x:number,z:number}){
+    const previous=new Set([...this.desiredLandmarks,...this.desiredTiles]),plan=mobileDetailPlan(p,previous,this.mode,this.flight.altitude,!!this.vasariView,this.guideTarget)
+    this.desiredLandmarks=new Set(plan.landmarks);this.desiredTiles=new Set(plan.tiles)
+    for(const name of this.mobileFailed)if(!this.desiredLandmarks.has(name)&&!this.desiredTiles.has(name))this.mobileFailed.delete(name)
+    if(this.mobileLoadingName&&!this.desiredLandmarks.has(this.mobileLoadingName)&&!this.desiredTiles.has(this.mobileLoadingName))this.mobileRequest?.abort()
+    for(const [name,asset] of this.mobileLandmarks)if(!this.desiredLandmarks.has(name)){this.releaseAsset(asset);this.mobileLandmarks.delete(name);this.assets.delete(name);this.dirty=true}
+    for(const [name,asset] of this.tileAssets)if(!this.desiredTiles.has(name)){this.releaseAsset(asset);this.tileAssets.delete(name);this.dirty=true}
+    this.updateShellVisibility();this.reportResourceStats();this.pumpMobileDetails()
+  }
   private updateShellVisibility(){
     for(const [name,mesh] of this.shellMeshes){
       if(name==='pilot')mesh.visible=!this.assets.get('florence-street-pilot.glb')?.visible
@@ -566,10 +684,13 @@ export class WalkWorld {
     }
   }
   private refreshTiles(force=false){
-    if(this.disposed||!this.body||(this.insideScene&&!this.vasariView))return
+    if(this.disposed||this.webglLost||!this.body||(this.insideScene&&!this.vasariView)||this.mobileResources&&this.enteringInside)return
     const p=this.exteriorTileAnchor();if(!p)return
+    const highFlight=this.mode==='fly'&&this.flight.altitude>85
+    if(this.mobileResources&&highFlight!==this.mobileWasHighFlight){force=true;this.mobileWasHighFlight=highFlight}
     if(!force&&this.lastTilePose&&Math.hypot(p.x-this.lastTilePose.x,p.z-this.lastTilePose.z)<18)return
     this.lastTilePose={x:p.x,z:p.z}
+    if(this.mobileResources){this.refreshMobileDetails(p);return}
     const pilot=this.assets.get('florence-street-pilot.glb'),shops=this.assets.get('florence-street-shops.glb')
     // The small pilot is permanently resident. No near/far threshold can flicker.
     if(pilot)pilot.visible=true
@@ -904,9 +1025,10 @@ export class WalkWorld {
     if(this.disposed)return
     const w=this.host.clientWidth,h=this.host.clientHeight
     if(!w||!h)return
-    this.renderer.setPixelRatio(this.quality==='eco'?Math.min(window.devicePixelRatio,1):Math.min(window.devicePixelRatio,1.5))
+    this.renderer.setPixelRatio(renderRatio(w,h,window.devicePixelRatio,this.quality,this.mobileResources))
     this.renderer.setSize(w,h,false)
     this.walkCamera.aspect=w/h;this.walkCamera.updateProjectionMatrix();this.flight.resize(w,h)
+    if(this.mode==='walk'&&this.body)this.updateCamera()
     // Fit the actual tilted/rotated city rectangle rather than its unprojected
     // width and height. Reserve a small gutter for the desktop panels so
     // the enlarged playable extent is framed, not clipped by the history card.
@@ -994,10 +1116,38 @@ export class WalkWorld {
     const unit=e.deltaMode===1?16:e.deltaMode===2?this.host.clientHeight:1
     const delta=THREE.MathUtils.clamp(e.deltaY*unit,-240,240)
     this.walkCamera.zoom=THREE.MathUtils.clamp(this.walkCamera.zoom*Math.exp(-delta*.002),.65,2.5)
-    this.walkCamera.updateProjectionMatrix();this.dirty=true
+    this.walkCamera.updateProjectionMatrix();this.updateCamera();this.dirty=true
   }
-  private onVisibility=()=>{this.active=!document.hidden;this.clearKeys();this.last=0;this.accumulator=0;this.dirty=true}
-  private contextLost=(e:Event)=>{e.preventDefault();this.active=false;this.onError('圖形資源已中斷，請重新整理後選擇省電畫質。')}
+  private onVisibility=()=>{this.active=!document.hidden&&!this.webglLost;this.clearKeys();this.last=0;this.accumulator=0;this.dirty=true}
+  private contextLost=(e:Event)=>{
+    e.preventDefault();this.webglLost=true;this.active=false;this.clearKeys();this.cancelAutoRoute()
+    if(this.mobileResources)this.releaseMobileExterior()
+    this.renderer.domElement.dataset.contextLost='true'
+    this.onError(this.mobileResources?'3D 圖形資源已中斷。手機已採用精簡資源模式，請重新載入再試一次。':'3D 圖形資源已中斷，請重新載入再試一次。')
+  }
+  /** Fit the full near-plane rectangle in free space, not merely its midpoint.
+   * The local query is skipped in open streets. Keep the original near/far
+   * planes there, and never touch the map or flying camera projections. */
+  private setWalkCameraNear(base:number){
+    const camera=this.walkCamera,pos=camera.position
+    let distance=Infinity
+    if(this.mode==='walk'){
+      const radius=base*nearCornerFactor(camera.fov,camera.aspect,camera.zoom)+.15
+      if(this.insideScene){
+        // Tower steps already use a dedicated .08 m near plane; decks and
+        // normal rooms retain their real floor perimeter and furniture bounds.
+        if(this.insidePlace&&!this.towerClimb){
+          distance=distanceToEdges(pos.x,-pos.z,this.insidePlace.floor)
+          for(const o of this.insidePlace.obstacles??[])distance=Math.min(distance,Math.hypot(pos.x-o.x,pos.z-o.z)-o.radius)
+        }
+      }else if(this.world&&!isWalkable(pos.x,pos.z,Math.min(1.0,Math.max(.72,radius)))){
+        const hit=this.world.projectPoint(pos,false,undefined,undefined,this.collider)
+        if(hit)distance=Math.hypot(pos.x-hit.point.x,pos.y-hit.point.y,pos.z-hit.point.z)
+      }
+    }
+    const near=walkCameraNear(base,distance,camera.fov,camera.aspect,camera.zoom)
+    if(camera.near!==near){camera.near=near;camera.updateProjectionMatrix()}
+  }
   private updateCamera(){
     if(!this.body)return
     const seated=this.seatedSeat?.seat,p=seated??(this.insideScene?this.insidePos:this.body.translation())
@@ -1011,13 +1161,14 @@ export class WalkWorld {
     this.weather?.setHighView(highView)
     this.avatar.position.set(x,groundY+this.jumpHeight,z);this.avatar.rotation.y=seated?.yaw??this.yaw
     if(seated)this.avatar.setLook(this.yaw-seated.yaw,this.pitch)
-    const updateNear=(near:number)=>{if(this.walkCamera.near!==near){this.walkCamera.near=near;this.walkCamera.updateProjectionMatrix()}}
+    const updateNear=(near:number)=>this.setWalkCameraNear(near)
     const conversationTarget=this.activeHistoricCharacters()?.getConversationFocus()??null
     const firstPerson=()=>{
-      this.avatar.visible=false;updateNear(this.towerClimb ? .08 : conversationTarget?.08:this.sitting?.20:.35)
+      this.avatar.visible=false
       this.walkCamera.position.set(x,groundY+this.jumpHeight+(this.sitting?this.seatHeight+.86:1.71),z)
       if(conversationTarget){const aim=dialogueFrameTarget(this.walkCamera.position,conversationTarget,this.walkCamera.fov,this.walkCamera.zoom);this.walkCamera.lookAt(aim.x,aim.y,aim.z)}
       else this.walkCamera.rotation.set(this.pitch,this.yaw,0,'YXZ')
+      updateNear(this.towerClimb ? .08 : conversationTarget?.08:this.sitting?.20:.35)
     }
     if(!this.thirdPerson||this.mode!=='walk'||(this.towerClimb&&this.towerClimb.rest===null)){firstPerson();return}
     if(conversationTarget){
@@ -1048,7 +1199,7 @@ export class WalkWorld {
           const ray=new THREE.Raycaster(camera,aim,.08,Math.max(.08,length-.16))
           if(ray.intersectObject(this.insideAsset.object,true).length)continue
         }else if(this.world&&this.world.castRay(new RAPIER.Ray(camera,aim),Math.max(.08,length-.16),true,undefined,undefined,this.collider))continue
-        this.avatar.visible=true;updateNear(.10);this.walkCamera.position.copy(camera);const framed=dialogueFrameTarget(camera,conversationTarget,this.walkCamera.fov,this.walkCamera.zoom);this.walkCamera.lookAt(framed.x,framed.y,framed.z);return
+        this.avatar.visible=true;this.walkCamera.position.copy(camera);const framed=dialogueFrameTarget(camera,conversationTarget,this.walkCamera.fov,this.walkCamera.zoom);this.walkCamera.lookAt(framed.x,framed.y,framed.z);updateNear(.10);return
       }
       firstPerson();return
     }
@@ -1092,26 +1243,29 @@ export class WalkWorld {
           const ray=new THREE.Raycaster(anchor,dir.normalize(),.03,Math.max(.05,length-.25))
           if(ray.intersectObject(this.insideAsset.object,true).length)continue
         }
-        this.avatar.visible=true;updateNear(.16);this.walkCamera.position.set(cx,cy,cz)
-        this.walkCamera.lookAt(this.cameraAnchor);return
+        this.avatar.visible=true;this.walkCamera.position.set(cx,cy,cz)
+        this.walkCamera.lookAt(this.cameraAnchor);updateNear(.16);return
       }
       // Narrow alcove: the validated approach remains a safe fallback.
-      this.avatar.visible=true;updateNear(.12);this.walkCamera.position.set(stand.x,groundY+1.72,stand.z)
-      this.walkCamera.lookAt(this.cameraAnchor);return
+      this.avatar.visible=true;this.walkCamera.position.set(stand.x,groundY+1.72,stand.z)
+      this.walkCamera.lookAt(this.cameraAnchor);updateNear(.12);return
     }
     for(let d=.22;d<=maximum;d+=.22){
       if(!valid(x+this.cameraBoom.x*d,z+this.cameraBoom.z*d)){distance=Math.max(0,d-.30);break}
     }
     if(!this.insideScene&&this.world){
-      const hit=this.world.castRay(new RAPIER.Ray(this.cameraAnchor,this.cameraBoom),distance,true,undefined,undefined,this.collider)
-      if(hit)distance=Math.min(distance,Math.max(0,hit.timeOfImpact-.32))
+      // Sweep a camera-sized volume, not an infinitely thin center ray.
+      // This prevents lateral wall corners from reaching the space the lens uses.
+      this.cameraCollisionBall??=new RAPIER.Ball(.28)
+      const hit=this.world.castShape(this.cameraAnchor,{x:0,y:0,z:0,w:1},this.cameraBoom,this.cameraCollisionBall,.03,distance,false,undefined,undefined,this.collider)
+      if(hit)distance=Math.min(distance,Math.max(0,hit.time_of_impact-.04))
     }
     // Tight alley/doorway: use eye height temporarily, restoring the avatar as soon as clear.
     if(distance<1.18){firstPerson();return}
-    this.avatar.visible=true;updateNear(.16)
+    this.avatar.visible=true
     this.walkCamera.position.copy(this.cameraAnchor).addScaledVector(this.cameraBoom,distance)
     this.walkCamera.position.y=Math.max(.28,this.walkCamera.position.y)
-    this.walkCamera.rotation.copy(this.cameraOrbit)
+    this.walkCamera.rotation.copy(this.cameraOrbit);updateNear(.16)
   }
   private publishPose(force=false){
     if(!this.body)return
@@ -1193,7 +1347,7 @@ export class WalkWorld {
       if(this.flight.step(Math.min(elapsed/1000,.05),this.flightKeys))this.refreshTiles()
       if(now-this.lastFlightReport>200){this.lastFlightReport=now;this.reportFlight()}
       this.landscape?.tick(Math.min(elapsed/1000,.05));this.weather?.tick(Math.min(elapsed/1000,.05),this.flight.camera,this.quality,'fly');this.outdoorCrowd?.update(Math.min(elapsed/1000,.05),this.flight.camera,undefined,this.quality==='eco',true);this.renderer.render(this.scene,this.flight.camera)
-      if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.timer=now}
+      if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.renderer.domElement.dataset.observedFps=String(Math.round(1000/Math.max(elapsed,1)));this.reportResourceStats();this.timer=now}
       return
     }
     this.accumulator+=Math.min(elapsed/1000,.05)
@@ -1211,17 +1365,17 @@ export class WalkWorld {
         this.landscape?.tick(dt);this.weather?.tick(dt,camera,this.quality,'walk')
       })
     }else this.renderer.render(this.insideScene??this.scene,this.walkCamera)
-    if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.timer=now}
+    if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.renderer.domElement.dataset.observedFps=String(Math.round(1000/Math.max(elapsed,1)));this.reportResourceStats();this.timer=now}
   }
   dispose(){
-    this.vasariView?.dispose();this.autoRoute=null;this.disposed=true;cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
+    this.vasariView?.dispose();this.autoRoute=null;this.disposed=true;this.mobileRequest?.abort();cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
     window.removeEventListener('keydown',this.keydown);window.removeEventListener('keyup',this.keyup);window.removeEventListener('blur',this.clearKeys);document.removeEventListener('visibilitychange',this.onVisibility)
     const c=this.renderer.domElement;c.removeEventListener('pointerdown',this.pointerDown);c.removeEventListener('pointermove',this.pointerMove);c.removeEventListener('pointerup',this.pointerUp);c.removeEventListener('pointercancel',this.pointerUp);c.removeEventListener('wheel',this.wheel);c.removeEventListener('webglcontextlost',this.contextLost)
-    for(const asset of this.tileAssets.values())this.releaseAsset(asset)
-    this.tileAssets.clear();this.desiredTiles.clear()
-    if(this.insideAsset){this.insideScene?.remove(this.insideAsset.object);this.insideAsset.resources.forEach(r=>r.dispose());this.insideAsset=null;this.insideScene=null}
+    if(this.mobileResources)this.releaseMobileExterior()
+    else{for(const asset of this.tileAssets.values())this.releaseAsset(asset);this.tileAssets.clear();this.desiredTiles.clear()}
+    if(this.insideAsset){this.releaseAsset(this.insideAsset);this.insideAsset=null;this.insideScene=null}
     this.historicCharacters?.dispose();this.outdoorHistoricCharacters?.dispose();this.indoorCrowd?.dispose();this.outdoorCrowd?.dispose();this.avatar.dispose();this.weather?.dispose();this.landscape?.dispose();this.disposables.forEach(d=>d.dispose())
-    this.world?.free();this.renderer.dispose();this.guideMarker?.remove();c.remove()
+    this.world?.free();this.renderer.dispose();if(this.mobileResources&&!this.webglLost)this.renderer.forceContextLoss();this.guideMarker?.remove();c.remove()
   }
 }
 

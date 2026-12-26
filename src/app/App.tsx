@@ -1,8 +1,9 @@
+import {ResponsivePanel,MobileHelp,useCompactLayout} from './MobileLayout'
 import {FreeStoryGuide} from './FreeStoryGuide'
 import {HistoricalPrompt,HistoricalDialogue} from './HistoricalDialogue'
 import {characterById} from '../content/historic-characters'
 import {hillBuildings,piazzaleView,boboliSummit} from '../game/HillDistrict'
-import { memo, useEffect,useMemo,useRef,useState,type MouseEvent } from 'react'
+import { memo, useEffect,useMemo,useRef,useState,useCallback,type MouseEvent } from 'react'
 import { WalkWorld,city,MOVE_SPEEDS,type Mode,type Quality,type Direction,type MoveSpeed,type PlayerPose,type FlightInfo } from '../game/World'
 import life from '../content/florence-city-life.json'
 import gardenData from '../content/florence-gardens.json'
@@ -26,26 +27,31 @@ function footprintRing(r:number[][],hole:boolean){
   const area=r.reduce((sum,a,i)=>{const b=r[(i+1)%r.length];return sum+a[0]*b[1]-a[1]*b[0]},0)
   return ringPath((area>=0)!==hole?r:r.slice().reverse())
 }
-const mapPaths=[...city.buildings,...hillBuildings.filter(b=>!b.existing)].map(b=>({id:b.id,d:b.polygons.flatMap(p=>p.map((r,i)=>footprintRing(r,i>0))).join(' ')}))
-const footprintPath=mapPaths.map(p=>p.d).join(' ')
+// Allocate the large SVG path only when a visible minimap/standalone
+// preview actually needs it. The phone's closed minimap has no SVG DOM.
+let footprintPathCache:string|undefined
+function mapFootprintPath(){
+  return footprintPathCache??=( [...city.buildings,...hillBuildings.filter(b=>!b.existing)].map(b=>b.polygons.flatMap(p=>p.map((r,i)=>footprintRing(r,i>0))).join(' ')).join(' ') )
+}
 const MapFootprints=memo(function MapFootprints(){
   return <g fill="#b99474" stroke="#92745d" strokeWidth=".7" fillRule="nonzero">
-    <path d={footprintPath}/>
+    <path d={mapFootprintPath()}/>
   </g>
 })
 // The native world builds original city shells before asynchronous materials
 // and the expanded district. Never expose this incomplete intermediate frame.
 // A synchronous vector overview uses exactly the same full footprint data as
 // the minimap, including the refined expansion and restored cross-boundary parts.
+const InitialMapPreview=memo(function InitialMapPreview(){
 const initialMapRoads=landscape.streets.map(r=>r.points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+','+(-y).toFixed(1)).join(' ')).join(' ')
 const initialMapGreens=landscape.green.map(r=>r.rings.map((q,i)=>footprintRing(q,i>0)).join(' ')).join(' ')
 const initialMapWater=landscape.water.map(ringPath).join(' ')
 const initialMapBridges=landscape.bridges.flatMap(b=>b.rings.map(ringPath)).join(' ')
-const InitialMapPreview=memo(function InitialMapPreview(){
+
   const w=maxX-minX,h=maxY-minY,cx=(minX+maxX)/2,cz=-(minY+maxY)/2
   const angle=19*Math.PI/180,spanX=w*Math.cos(angle)+h*Math.sin(angle),spanZ=w*Math.sin(angle)+h*Math.cos(angle)
   return <div className="initial-map-preview" aria-hidden="true">
-    <svg viewBox={[cx-spanX/2-65,cz-spanZ/2-65,spanX+130,spanZ+130].join(' ')} preserveAspectRatio="xMidYMid meet" data-footprint-count={mapPaths.length} data-expanded-count={hillBuildings.filter(b=>!b.existing).length}>
+    <svg viewBox={[cx-spanX/2-65,cz-spanZ/2-65,spanX+130,spanZ+130].join(' ')} preserveAspectRatio="xMidYMid meet" data-footprint-count={city.buildings.length+hillBuildings.filter(b=>!b.existing).length} data-expanded-count={hillBuildings.filter(b=>!b.existing).length}>
       <defs><clipPath id="loading-map-extent"><rect x={minX} y={-maxY} width={w} height={h}/></clipPath></defs>
       <g transform={`translate(${cx} ${cz}) rotate(19) translate(${-cx} ${-cz})`} clipPath="url(#loading-map-extent)">
         <rect x={minX} y={-maxY} width={w} height={h} fill="#e7d8bd"/>
@@ -153,8 +159,10 @@ import {MusicControls} from './MusicControls'
 import {DEFAULT_WEATHER,type WeatherState} from '../game/Weather'
 import type {GameEntryProps} from './Home'
 export function App({initialIntent,initialQuality,initialWeather,onEntryReady,onEntryError}:Partial<GameEntryProps>={}){
+  const compact=useCompactLayout()
   const container=useRef<HTMLDivElement>(null)
   const world=useRef<WalkWorld|null>(null)
+  const onMobileReading=useCallback((reading:boolean)=>world.current?.setHeritageReading(reading),[])
   const [mode,setMode]=useState<Mode>('map')
   const [tourChooser,setTourChooser]=useState(false)
   const resumeAfterTourChooser=useRef(false)
@@ -405,10 +413,10 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
     else changeMode(initialIntent.kind)
     requestAnimationFrame(()=>onEntryReady?.())
   },[ready])
-  return <main className={'shell '+(mode==='walk'?'walking':mode==='fly'?'flying':'overview')}>
+  return <main className={'shell '+(mode==='walk'?'walking':mode==='fly'?'flying':'overview')+(compact?' mobile-ui':'')}>
     <div ref={container} className={'viewport'+(!ready?' loading-preview':'')}/>
-    {!ready&&!error&&<InitialMapPreview/>}
-    {ready&&mode==='map'&&<MapLandmarks project={(x,z)=>world.current?.projectMapPoint(x,z)} onSelect={selectMapPoint}/>}
+    {!ready&&!error&&!initialIntent&&<InitialMapPreview/>}
+    {ready&&mode==='map'&&<MapLandmarks project={(x,z)=>world.current?.projectMapPoint(x,z)} onSelect={selectMapPoint} compact={compact}/>}
     <header className="brand">
       <div className="mark">HW</div>
       <div><span className="eyebrow">HISTORY WALK · 01</span><h1>Firenze <em>佛羅倫斯</em></h1></div>
@@ -416,8 +424,7 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
       {ready&&<WeatherControls state={weather} onChange={setWeather} map={mode==='map'} indoor={inside}/>}
       {ready&&<MusicControls/>}
     </header>
-    <section className="panel">
-      {mode==='walk'&&ready&&(inside&&place?<InteriorMap place={place} pose={pose} allowTeleport={!tour.active} route={indoorRoutePoints} target={indoorTarget} onTeleport={(x,z)=>world.current?.teleportInterior(x,z)}/>:<MiniMap pose={pose} onTeleport={teleport} tour={tour}/>)}
+    <ResponsivePanel compact={compact} map={mode==='walk'&&ready?(inside&&place?<InteriorMap place={place} pose={pose} allowTeleport={!tour.active} route={indoorRoutePoints} target={indoorTarget} onTeleport={(x,z)=>world.current?.teleportInterior(x,z)}/>:<MiniMap pose={pose} onTeleport={teleport} tour={tour}/>):undefined}>
       <div className="modes">
         <button disabled={!ready} className={mode==='map'&&!tourChooser?'selected':''} onClick={()=>{endTour();changeMode('map')}}>▧ 地圖概覽</button>
         <button disabled={!ready} className={mode==='walk'&&!tour.active&&!tourChooser?'selected':''} onClick={()=>{endTour();changeMode('walk')}}>↗ 自由漫遊</button>
@@ -433,7 +440,8 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
         <option value="run">跑步 · {MOVE_SPEEDS.run} m/s</option>
         <option value="sprint">衝刺 · {Math.round(MOVE_SPEEDS.sprint*3.6)} km/h（≈{MOVE_SPEEDS.sprint.toFixed(1)} m/s）</option>
       </select></label>}
-    </section>
+    </ResponsivePanel>
+    {compact&&<MobileHelp mode={mode}/>}
     {ready&&mode==='map'&&<CityHistoryScroll/>}
     {ready&&mode==='map'&&<div className="zoom"><button aria-label="放大" onClick={()=>world.current?.mapZoom(1.25)}>＋</button><button aria-label="縮小" onClick={()=>world.current?.mapZoom(.8)}>−</button><button aria-label="重置地圖" onClick={()=>world.current?.resetMap()}>⌂</button></div>}
     {ready&&mode==='fly'&&<>
@@ -444,21 +452,21 @@ export function App({initialIntent,initialQuality,initialWeather,onEntryReady,on
       <div className="touchpad" aria-label="觸控移動">
        {directions.map(({d,label,cls})=><button key={d} className={cls} aria-label={d} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);world.current?.setDirection(d,true)}} onPointerUp={()=>world.current?.setDirection(d,false)} onPointerCancel={()=>world.current?.setDirection(d,false)} onLostPointerCapture={()=>world.current?.setDirection(d,false)}>{label}</button>)}
       </div>
-      <div className="avatar-actions"><button type="button" disabled={action==="sit"} onClick={()=>world.current?.requestJump()}>跳躍 (Space)</button>{(!entering&&(action==="sit"||pose.nearSeat))&&<button type="button" title={action==="sit"?"離開座位":pose.nearSeat} aria-pressed={action==="sit"} onClick={()=>world.current?.toggleSit()}>{action==="sit"?"站起 (C)":"坐下 (C)"}</button>}</div>
-      <button className="perspective-toggle" aria-pressed={thirdPerson} onClick={()=>world.current?.togglePerspective()}>{thirdPerson?"隱藏角色 (V)":"顯示角色 (V)"}</button>
+      <div className="avatar-actions"><button type="button" disabled={action==="sit"} onClick={()=>world.current?.requestJump()}>跳躍<span className="desktop-key"> (Space)</span></button>{(!entering&&(action==="sit"||pose.nearSeat))&&<button type="button" title={action==="sit"?"離開座位":pose.nearSeat} aria-pressed={action==="sit"} onClick={()=>world.current?.toggleSit()}>{action==="sit"?"站起":"坐下"}<span className="desktop-key"> (C)</span></button>}</div>
+      <button className="perspective-toggle" aria-pressed={thirdPerson} onClick={()=>world.current?.togglePerspective()}>{thirdPerson?"隱藏角色":"顯示角色"}<span className="desktop-key"> (V)</span></button>
       {!tour.active&&<button className="reset" onClick={()=>world.current?.reset()}>返回起點</button>}
 
     </>}
-    <TourOverlay tour={tour} inside={inside} autoWalking={autoWalking} autoNotice={autoNotice} onAuto={toggleAuto} onAdvance={advanceTour} onEnd={endTour} onChangeRoute={openTourChooser} indoorStory={indoorStory} indoorNavigation={indoorNavigation} onVisitInterior={scheduledInterior?()=>void visitInterior(scheduledInterior):undefined} interiorLabel={scheduledInterior?.name}/>
-    <FreeStoryGuide enabled={ready&&mode==='walk'&&!tour.active&&!tourChooser&&!entering&&!historicDialogue} pose={pose} place={place} highlight={activeHighlight}/>
-    {!historicDialogue&&(entrancePrompt||entering)&&<button className="entrance-prompt" disabled={entering} onClick={()=>void visitInterior()}>{entering?"室內載入中…":inside?activePortal?"Enter　"+activePortal.name:corridorExit?"Enter　前往碧提宮":"Enter　離開室內":"Enter　進入"+(nearEntrance?.name??"室內")}</button>}
+    <TourOverlay tour={tour} inside={inside} autoWalking={autoWalking} autoNotice={autoNotice} onAuto={toggleAuto} onAdvance={advanceTour} onEnd={endTour} onChangeRoute={openTourChooser} indoorStory={indoorStory} indoorNavigation={indoorNavigation} onVisitInterior={scheduledInterior?()=>void visitInterior(scheduledInterior):undefined} interiorLabel={scheduledInterior?.name} onReadingChange={onMobileReading}/>
+    <FreeStoryGuide enabled={ready&&mode==='walk'&&!tour.active&&!tourChooser&&!entering&&!historicDialogue} pose={pose} place={place} highlight={activeHighlight} onReadingChange={onMobileReading}/>
+    {!historicDialogue&&(entrancePrompt||entering)&&<button className="entrance-prompt" disabled={entering} onClick={()=>void visitInterior()}>{!entering&&<span className="desktop-key">Enter　</span>}{entering?"室內載入中…":inside?activePortal?activePortal.name:corridorExit?"前往碧提宮":"離開室內":"進入"+(nearEntrance?.name??"室內")}</button>}
     {!historicDialogue&&nearbyHistoric&&mode==='walk'&&!entering&&!tourChooser&&<HistoricalPrompt character={nearbyHistoric} onTalk={openHistoric}/>} 
     {activeHistoric&&<HistoricalDialogue character={activeHistoric} onClose={closeHistoric}/>}
 
     {notice&&<div className="toast" role="status">{notice}</div>}
     {tourChooser&&<TourSetup currentPlan={tour.plan} onStart={startTour} onCancel={cancelTourChooser}/>}
     {!ready&&!error&&<div className="loading">正在建立佛羅倫斯街區…</div>}
-    {error&&<div className="loading error">{error}</div>}
+    {error&&<div className="loading error"><div className="game-error-retry" role="alert"><p>{error}</p><button type="button" onClick={()=>location.reload()}>重新載入</button><small>重新載入會回到首頁，再選擇遊戲模式。</small></div></div>}
     <footer>
       {mode==='walk'&&!tour.active&&<span className="click-walk-help">{!place?.tower?'點擊地面自動步行 · 拖曳轉視角 · ':''}靠近景點按 H 解說</span>}
       {mode==="walk"&&<span className="street-name">{inside?(place?.name??"室內")+" · 室內":streetNameAt(pose.x,pose.z)}</span>}

@@ -34,6 +34,9 @@ try {
   const gz=await get('models/florence-overview.bin.gz'), map=Buffer.from(await gz.arrayBuffer())
   assert(gz.ok&&gunzipSync(map).subarray(0,4).toString('ascii')==='HWM1','Invalid overview .gz file')
   checks.push('models/florence-overview.bin.gz')
+  const mobile=await get('models/florence-overview-mobile.json.gz'),mobileData=JSON.parse(gunzipSync(Buffer.from(await mobile.arrayBuffer())).toString('utf8'))
+  assert(mobile.ok&&mobileData.version===1&&mobileData.count>=7655,'Bad phone overview');checks.push('models/florence-overview-mobile.json.gz')
+  const plain=await get('models/florence-overview-mobile.json');assert(plain.ok&&(await plain.json()).count===mobileData.count,'Missing legacy mobile fallback');checks.push('models/florence-overview-mobile.json')
   for(const [p,expected] of [['models/florence-duomo-exterior.glb','glTF'],['models/florence-novella-basilica.glb','glTF'],['models/florence-san-lorenzo-exterior.glb','glTF'],['models/florence-giotto-interior.glb','glTF'],['audio/landini-ecco-la-primavera.ogg','OggS']]){
     const response=await get(p,{headers:{Range:'bytes=0-3'}}),body=Buffer.from(await response.arrayBuffer())
     assert(response.status===206&&body.toString('ascii')===expected,'Bad asset '+p);checks.push(p)

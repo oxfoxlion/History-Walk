@@ -3,7 +3,7 @@ import type {HistoricalCharacter} from '../content/historic-characters'
 import './historical-dialogue.css'
 
 export function HistoricalPrompt({character,onTalk}:{character:HistoricalCharacter;onTalk:()=>void}){
- return <button type="button" className="historic-talk-prompt" onClick={onTalk} aria-label={'與'+character.name+'交談'}><kbd>T</kbd><span className="historic-prompt-icon" aria-hidden="true">◆</span><span><strong>與{character.name}交談</strong><small>歷史人物・情境重現</small></span></button>
+ return <button type="button" className="historic-talk-prompt" onClick={onTalk} aria-label={'與'+character.name+'交談'}><kbd className="desktop-key">T</kbd><span className="mobile-touch-label">對話</span><span className="historic-prompt-icon" aria-hidden="true">◆</span><span><strong>與{character.name}交談</strong><small>歷史人物・情境重現</small></span></button>
 }
 type Phase='speech'|'choices'
 const seals:Record<string,string>={'cosimo-i':'C',michelangelo:'M',brunelleschi:'B',giotto:'G',vasari:'V',dante:'D'}

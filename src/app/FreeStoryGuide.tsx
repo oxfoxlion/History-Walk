@@ -1,3 +1,4 @@
+import {MobileReadingModal,useCompactLayout} from './MobileLayout'
 import {useEffect,useState,type ReactNode} from 'react'
 import type {PlayerPose} from '../game/World'
 import type {IndoorHighlight,InteriorSpec} from '../game/Interiors'
@@ -52,7 +53,8 @@ function indoorTarget(place:InteriorSpec,highlight:IndoorHighlight|null,pose:Pla
 }
 /** Independent non-modal free-roam history panel. It never changes tour state,
  * locks movement, or forces focus away from the walking viewport. */
-export function FreeStoryGuide({enabled,pose,place,highlight}:{enabled:boolean;pose:PlayerPose;place:InteriorSpec|null;highlight:IndoorHighlight|null}){
+export function FreeStoryGuide({enabled,pose,place,highlight,onReadingChange}:{enabled:boolean;pose:PlayerPose;place:InteriorSpec|null;highlight:IndoorHighlight|null;onReadingChange?:(reading:boolean)=>void}){
+ const compact=useCompactLayout()
  const scope=place?'inside:'+place.id:'outside'
  const target=enabled?(place?indoorTarget(place,highlight,pose):outdoorTarget(pose)):null
  const [openScope,setOpenScope]=useState<string|null>(null)
@@ -71,10 +73,11 @@ export function FreeStoryGuide({enabled,pose,place,highlight}:{enabled:boolean;p
    window.addEventListener('keydown',keydown,true);return()=>window.removeEventListener('keydown',keydown,true)
  },[enabled,scope,target?.id,open])
  if(!target)return null
+ if(compact&&open)return <MobileReadingModal title={target.name} kicker={target.kicker} onClose={()=>setOpenScope(null)} onReadingChange={onReadingChange}>{target.italian&&<p className="tour-italian">{target.italian}</p>}{target.body}</MobileReadingModal>
  return open?<aside className="tour-overlay tour-stack free-story-stack" aria-label="自由漫遊歷史解說">
    <article className="tour-card tour-story" key={target.id} aria-label={target.name+' 歷史解說'}>
     <header className="tour-story-header"><span className="tour-kicker">{target.kicker}</span><button className="tour-close" type="button" aria-label="收起歷史解說 (H)" onClick={()=>setOpenScope(null)}>×</button><h2>{target.name}</h2>{target.italian&&<div className="tour-italian">{target.italian}</div>}</header>
     <div className="tour-story-body" tabIndex={0} aria-label="歷史故事，可捲動閱讀" onWheel={e=>e.stopPropagation()} onKeyDown={e=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))e.stopPropagation()}}>{target.body}</div>
    </article>
-  </aside>:<button className={'free-story-prompt'+(target.secret?' is-secret':'')} type="button" title={target.secret?'查看附近歷史線索':target.name} aria-label={target.secret?'查看歷史 (H)':'查看'+target.name+'歷史解說 (H)'} aria-expanded={false} onClick={toggle}><kbd>H</kbd><span>{target.secret?'查看歷史':'歷史解說'}</span></button>
+  </aside>:<button className={'free-story-prompt'+(target.secret?' is-secret':'')} type="button" title={target.secret?'查看附近歷史線索':target.name} aria-label={target.secret?'查看歷史 (H)':'查看'+target.name+'歷史解說 (H)'} aria-expanded={false} onClick={toggle}><kbd className="desktop-key">H</kbd><span>{target.secret?'查看歷史':'歷史解說'}</span></button>
 }
