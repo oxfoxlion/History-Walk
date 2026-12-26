@@ -1,0 +1,104 @@
+name: Build and publish History Walk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'nginx.conf'
+      - 'index.html'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tools/build-overview.mjs'
+      - 'tools/verify-deployment-http.mjs'
+      - '.github/workflows/publish-ghcr.yml'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: history-walk-ghcr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    # Do not publish a feature branch or a fork under the production package name.
+    if: github.repository == 'oxfoxlion/History-Walk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      IMAGE_NAME: ghcr.io/oxfoxlion/history-walk
+    steps:
+      - name: Read source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # The standard Linux runner already has Docker. Build once, test that
+      # exact image locally, then push it; no second build is needed.
+      - name: Build production image (linux/amd64)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.description=History Walk — Florence" \
+            --tag "history-walk:ci-$GITHUB_SHA" .
+
+      - name: Test the built image before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cid="$(docker run --detach --publish 127.0.0.1:18080:8080 "history-walk:ci-$GITHUB_SHA")"
+          cleanup() {
+            docker logs --tail 40 "$cid" || true
+            docker rm -f "$cid" >/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if [[ "$(curl -fsS http://127.0.0.1:18080/healthz 2>/dev/null || true)" == 'ok' ]]; then
+              break
+            fi
+            sleep 1
+          done
+          test "$(curl -fsS http://127.0.0.1:18080/healthz)" = 'ok'
+          # Checks home, caching/gzip, model/audio Range, missing-file 404,
+          # overview decompression, the latest landmark assets and SPA fallback.
+          node tools/verify-deployment-http.mjs http://127.0.0.1:18080
+
+      - name: Publish SHA version and main to private GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null || true' EXIT
+          version="$IMAGE_NAME:sha-$GITHUB_SHA"
+          # Preserve an already published commit version on a re-run.
+          if docker manifest inspect "$version" >/dev/null 2>&1; then
+            echo "SHA tag already exists; retaining published version."
+            docker pull --platform linux/amd64 "$version"
+          else
+            docker tag "history-walk:ci-$GITHUB_SHA" "$version"
+            docker push "$version"
+          fi
+
+          # A rerun of an older commit must not replace the current main tag.
+          tip="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $GHCR_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" | jq -er '.object.sha')"
+          if [[ "$tip" == "$GITHUB_SHA" ]]; then
+            docker tag "$version" "$IMAGE_NAME:main"
+            docker push "$IMAGE_NAME:main"
+          else
+            echo "Main has advanced; keeping this SHA version without replacing main."
+          fi

@@ -94,3 +94,7 @@ pwsh -File tools/package-vm-release.ps1
 ```
 
 生成的壓縮包位於原專案 `release/history-walk-vm.tar.gz`，另有 SHA256 校驗檔。若本機 Docker Desktop 已在運行，可用 `pwsh -File tools/qa-vm-release.ps1` 在獨立測試 project、loopback 18080 實際啟動此同一份壓縮包並檢查 HTTP；腳本結束清除其測試容器/映像，不影響其他專案。請勿在 VM 同時執行此本機測試程序。
+
+## GitHub Actions prebuilt container (recommended after GitHub push)
+
+Follow [GHCR.md](GHCR.md) to pull a private GitHub Container Registry image via `compose.ghcr.yaml`, avoiding source builds and archive transfers on the small VM. This is the normal update path when GitHub Actions is enabled.

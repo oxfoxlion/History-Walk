@@ -43,3 +43,7 @@ curl -fsS http://127.0.0.1:8080/healthz
 - 不提交 `assets/`（大型 Blender 原檔、暫存、截圖）、`data/` 原始 GIS/正射等大型下載、`node_modules/`、`dist/`、`release/`、QA 輸出及本機 secrets。保留 `data/raw/florence/SOURCE.md` 來源聲明。
 - 遊戲內 `public/credits.html`、模型 scan credits、`public/audio/credits.json` 保留原有第三方 attribution。資料與素材有不同的 CC BY、CC BY-SA、ODbL 或公有領域條件，不能全部套用同一個軟體授權。專案未加入通用程式碼 license；若要改公開 repository，請先自行確認相應再散布條款並選擇自己程式碼的授權。
 - 不需要 Git LFS：目前最大的單一 runtime asset 約16.5MB，低於 GitHub 的單檔100MB限制。不要將巨大原始 Blender/GIS 或打包檔強制加入 Git。
+
+## GitHub Actions + GHCR (recommended for the 2GB VM)
+
+See [GHCR.md](GHCR.md). The workflow builds and smoke-tests the production image on GitHub, publishes it to the private GHCR package, and the VM uses `docker compose -f compose.ghcr.yaml pull` followed by `up -d --no-build`. No VM builds or automatic SSH deployments are required.

@@ -1,0 +1,15 @@
+# Pull-only production Compose for the amd64 VM. No source build on this host.
+services:
+  history-walk:
+    image: ghcr.io/oxfoxlion/history-walk:${HISTORY_WALK_IMAGE_TAG:-main}
+    platform: linux/amd64
+    ports:
+      - "${HISTORY_WALK_BIND:-127.0.0.1}:${HISTORY_WALK_PORT:-8080}:8080"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
