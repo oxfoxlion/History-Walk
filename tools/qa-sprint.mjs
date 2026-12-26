@@ -1,4 +1,4 @@
-import {MOVE_SPEEDS,manualSpeed,movementStep,moveInsideSwept,TOWER_SPEED_LIMIT} from '../src/game/Movement.ts'
+import {MOVE_SPEEDS,manualSpeed,movementStep,routeMovementStep,moveInsideSwept,TOWER_SPEED_LIMIT} from '../src/game/Movement.ts'
 import {PlayerAvatar} from '../src/game/Avatar.ts'
 import RAPIER from '@dimforge/rapier3d-compat'
 const DT=1/60,SPRINT=60/3.6
@@ -44,3 +44,24 @@ if(maxPhaseDelta>2.55*Math.PI*2/60+.001||maxSwing<.80||maxSwing>.98)throw Error(
 console.log('sprint gait maximum leg swing',maxSwing.toFixed(2),'rad, cadence <=2.55 cycles/s')
 a.dispose()
 console.log('PASS speed, Shift, normalized diagonal, tower cap, swept indoor / Rapier exterior collision and sprint gait')
+
+for(const preset of ['slow','normal','run','sprint']){
+  let position={x:0,z:0}
+  for(let i=0;i<60;i++){
+    const d=routeMovementStep(0,100-position.z,manualSpeed(preset,false),DT)
+    position.z+=d.z
+  }
+  if(!approx(position.z,MOVE_SPEEDS[preset]))throw Error('auto route wrong speed '+preset)
+  console.log('auto route',preset,position.z.toFixed(2),'m in 1 simulation second')
+}
+let guide={x:0,z:0}
+const points=[{x:0,z:2.31},{x:1.47,z:2.31},{x:1.47,z:-.19}]
+for(const target of points){
+  for(let i=0;i<100&&Math.hypot(guide.x-target.x,guide.z-target.z)>1e-8;i++){
+    const d=routeMovementStep(target.x-guide.x,target.z-guide.z,SPRINT,DT)
+    guide.x+=d.x;guide.z+=d.z
+  }
+  if(!approx(guide.x,target.x)||!approx(guide.z,target.z))throw Error('auto route waypoint overshoot')
+}
+if(!approx(Math.hypot(routeMovementStep(100,0,manualSpeed('sprint',false,true),DT).x),.11))throw Error('tower auto cap')
+console.log('PASS selected auto-route speeds, exact waypoint step clamp and tower cap')

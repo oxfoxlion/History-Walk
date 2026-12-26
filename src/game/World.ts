@@ -34,7 +34,7 @@ import {HistoricCharacters} from './HistoricCharacters'
 import {dialogueLook,dialogueShoulders,dialogueFrameTarget,dialogueShoulderClear} from './ConversationView'
 import {clickWalkRoute,validateClickWalk,type ClickPoint} from './ClickWalk'
 import {indoorRoute} from './IndoorRoute'
-import {MOVE_SPEEDS,manualSpeed,movementStep,moveInsideSwept,type MoveSpeed} from './Movement'
+import {manualSpeed,movementStep,routeMovementStep,moveInsideSwept,type MoveSpeed} from './Movement'
 export {MOVE_SPEEDS,type MoveSpeed} from './Movement'
 
 export type Mode = 'map' | 'walk' | 'fly'
@@ -843,7 +843,7 @@ export class WalkWorld {
     const route=this.autoRoute;this.autoRoute=null
     if(route&&!this.disposed)route.onEnd(reason)
   }
-  private autoStep():{x:number,y:number,z:number}|null{
+  private autoStep(speed:number):{x:number,y:number,z:number}|null{
     const route=this.autoRoute
     if(!route)return null
     const p=this.insideScene?this.insidePos:this.body.translation()
@@ -860,8 +860,7 @@ export class WalkWorld {
     if(route.blockedTime>1.8){this.finishAutoRoute('blocked');return null}
     const targetYaw=Math.atan2(-dx,-dz),turn=Math.atan2(Math.sin(targetYaw-this.yaw),Math.cos(targetYaw-this.yaw))
     this.yaw+=THREE.MathUtils.clamp(turn,-3.2*DT,3.2*DT)
-    const step=Math.min(distance,MOVE_SPEEDS.normal*DT)
-    return {x:dx/distance*step,y:0,z:dz/distance*step}
+    return routeMovementStep(dx,dz,speed,DT)
   }
   togglePerspective(){
     if(this.disposed||this.mode!=='walk'||!this.body)return this.thirdPerson
@@ -1133,11 +1132,11 @@ export class WalkWorld {
     }
     const z=(this.keys.has('forward')?1:0)-(this.keys.has('back')?1:0)
     const x=(this.keys.has('right')?1:0)-(this.keys.has('left')?1:0)
-    const autoDesired=this.autoStep()
-    if(!x&&!z&&!autoDesired)return
+    // Both guided routes and free/manual walking honor the live speed
+    // selection, including a change mid-route. Keep the tower's safety cap.
     const speed=manualSpeed(this.moveSpeed,this.shiftKeys.size>0,!!this.towerClimb)
-    // Guided/click-to-walk movement keeps its original 4.2m/s autoStep;
-    // sprint is only an explicit manual choice/Shift boost.
+    const autoDesired=this.autoStep(speed)
+    if(!x&&!z&&!autoDesired)return
     const desired=autoDesired??movementStep(x,z,this.yaw,speed,DT)
     if(this.insideScene){
       if(this.towerClimb){this.towerClimb.move(desired.x,desired.z);this.insidePos={x:this.towerClimb.x,z:this.towerClimb.z};this.updateCamera();this.publishPose();this.dirty=true;return}
