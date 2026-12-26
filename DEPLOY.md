@@ -1,3 +1,5 @@
+> **Current deployment (2GB VM):** use the GitHub Actions generated **deploy** branch. See [DEPLOY-BRANCH.md](DEPLOY-BRANCH.md). Existing VM SSH Git pull access is sufficient; no GHCR PAT or separate archive is required.
+
 # History Walk：VM Docker 部署指南
 
 這是純靜態網頁遊戲。運行時只需要一個 Nginx container，沒有 Node.js server、Blender、Python、資料庫、API key 或其他服務。容器內監聽 TCP 8080；預設僅將 VM 的 127.0.0.1:8080 映射到容器，讓 VM 主機上的 Nginx 做 reverse proxy。專案預設在網站根目錄部署。
@@ -95,6 +97,6 @@ pwsh -File tools/package-vm-release.ps1
 
 生成的壓縮包位於原專案 `release/history-walk-vm.tar.gz`，另有 SHA256 校驗檔。若本機 Docker Desktop 已在運行，可用 `pwsh -File tools/qa-vm-release.ps1` 在獨立測試 project、loopback 18080 實際啟動此同一份壓縮包並檢查 HTTP；腳本結束清除其測試容器/映像，不影響其他專案。請勿在 VM 同時執行此本機測試程序。
 
-## GitHub Actions prebuilt container (recommended after GitHub push)
+## Legacy GHCR prebuilt container (retired; not required)
 
-Follow [GHCR.md](GHCR.md) to pull a private GitHub Container Registry image via `compose.ghcr.yaml`, avoiding source builds and archive transfers on the small VM. This is the normal update path when GitHub Actions is enabled.
+Follow [GHCR.md](GHCR.md) to pull a private GitHub Container Registry image via `compose.ghcr.yaml`, avoiding source builds and archive transfers on the small VM. This alternative is retained as reference only; the automatic GHCR publisher is retired.

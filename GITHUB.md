@@ -1,3 +1,5 @@
+> **Current deployment (2GB VM):** use the GitHub Actions generated **deploy** branch. See [DEPLOY-BRANCH.md](DEPLOY-BRANCH.md). Existing VM SSH Git pull access is sufficient; no GHCR PAT or separate archive is required.
+
 # GitHub 與 VM 部署
 
 本專案根目錄為 `C:\PunPun\history-walk`。已整理可提交的 Vite/React/Three.js 程式、世界資料、編譯所需生成器、所有遊戲運行必需的 GLB/紋理/音檔及其素材來源，以及 Dockerfile、Compose 與 Nginx 設定。
@@ -44,6 +46,6 @@ curl -fsS http://127.0.0.1:8080/healthz
 - 遊戲內 `public/credits.html`、模型 scan credits、`public/audio/credits.json` 保留原有第三方 attribution。資料與素材有不同的 CC BY、CC BY-SA、ODbL 或公有領域條件，不能全部套用同一個軟體授權。專案未加入通用程式碼 license；若要改公開 repository，請先自行確認相應再散布條款並選擇自己程式碼的授權。
 - 不需要 Git LFS：目前最大的單一 runtime asset 約16.5MB，低於 GitHub 的單檔100MB限制。不要將巨大原始 Blender/GIS 或打包檔強制加入 Git。
 
-## GitHub Actions + GHCR (recommended for the 2GB VM)
+## Legacy GitHub Actions + GHCR (retired; not required)
 
-See [GHCR.md](GHCR.md). The workflow builds and smoke-tests the production image on GitHub, publishes it to the private GHCR package, and the VM uses `docker compose -f compose.ghcr.yaml pull` followed by `up -d --no-build`. No VM builds or automatic SSH deployments are required.
+See [GHCR.md](GHCR.md). The previous workflow published the production image to private GHCR. This obsolete alternative used `docker compose -f compose.ghcr.yaml pull` followed by `up -d --no-build`. Do not use this route for the current branch workflow.

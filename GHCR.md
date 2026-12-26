@@ -1,3 +1,5 @@
+> **Legacy / retired:** GitHub Actions now publishes to the generated **deploy** Git branch, not GHCR. Follow [DEPLOY-BRANCH.md](DEPLOY-BRANCH.md); no GHCR token is required. The old package may remain private and unused.
+
 # GitHub Actions + GHCR：2GB VM 推薦部署方式
 
 不需要在 VM 跑 npm、TypeScript 或 Docker source build。GitHub 的標準 Linux amd64 runner 會建置、對同一顆 image 進行健康與靜態檔案檢查，再推送至私有 GitHub Container Registry（GHCR）。VM 只負責 pull 並運行 Nginx。

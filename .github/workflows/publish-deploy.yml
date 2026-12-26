@@ -1,0 +1,95 @@
+name: Build and publish deploy branch
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'nginx.conf'
+      - 'compose.yaml'
+      - 'index.html'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tools/build-overview.mjs'
+      - 'tools/verify-deployment-http.mjs'
+      - 'deploy/Dockerfile.prebuilt'
+      - 'deploy/dockerignore.prebuilt'
+      - 'deploy/README.branch.md'
+      - 'deploy/publish-branch.sh'
+      - '.github/workflows/publish-deploy.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: history-walk-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.repository == 'oxfoxlion/History-Walk' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Read main source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # Build once and smoke-test the exact production image.
+      - name: Build production image (linux/amd64)
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "history-walk:ci-$GITHUB_SHA" .
+
+      - name: Test the built image
+        shell: bash
+        run: |
+          set -euo pipefail
+          cid="$(docker run --detach --publish 127.0.0.1:18080:8080 "history-walk:ci-$GITHUB_SHA")"
+          cleanup() {
+            docker logs --tail 40 "$cid" || true
+            docker rm -f "$cid" >/dev/null || true
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 30); do
+            if [[ "$(curl -fsS http://127.0.0.1:18080/healthz 2>/dev/null || true)" == 'ok' ]]; then
+              break
+            fi
+            sleep 1
+          done
+          test "$(curl -fsS http://127.0.0.1:18080/healthz)" = 'ok'
+          node tools/verify-deployment-http.mjs http://127.0.0.1:18080
+
+      - name: Extract tested static build and deployment config
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundle="$RUNNER_TEMP/history-walk-static"
+          mkdir -p "$bundle/dist"
+          cid="$(docker create "history-walk:ci-$GITHUB_SHA")"
+          trap 'docker rm "$cid" >/dev/null || true' EXIT
+          docker cp "$cid:/usr/share/nginx/html/." "$bundle/dist/"
+          test -f "$bundle/dist/index.html"
+          test -f "$bundle/dist/credits.html"
+          test -f "$bundle/dist/models/florence-overview.bin.gz"
+          test -f "$bundle/dist/audio/credits.json"
+          cp deploy/Dockerfile.prebuilt "$bundle/Dockerfile"
+          cp deploy/dockerignore.prebuilt "$bundle/.dockerignore"
+          cp compose.yaml nginx.conf "$bundle/"
+          cp deploy/README.branch.md "$bundle/README.md"
+
+      - name: Commit verified static files to deploy branch
+        shell: bash
+        env:
+          DEPLOY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash deploy/publish-branch.sh "$RUNNER_TEMP/history-walk-static"

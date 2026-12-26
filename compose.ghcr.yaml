@@ -1,3 +1,4 @@
+# Legacy GHCR-only alternative, automatic publish retired. Use the deploy branch instead.
 # Pull-only production Compose for the amd64 VM. No source build on this host.
 services:
   history-walk:
