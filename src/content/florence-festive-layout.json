@@ -1,0 +1,202 @@
+{
+  "trees": [
+    {
+      "id": "duomo",
+      "name": "Piazza del Duomo / San Giovanni",
+      "x": -28,
+      "z": -318.5,
+      "height": 10,
+      "radius": 2.15,
+      "buildingClearance": 6.6
+    },
+    {
+      "id": "repubblica",
+      "name": "Piazza della Repubblica",
+      "x": -91,
+      "z": -184,
+      "height": 8.5,
+      "radius": 1.95,
+      "buildingClearance": 17.63
+    },
+    {
+      "id": "novella",
+      "name": "Piazza di Santa Maria Novella",
+      "x": -448,
+      "z": -388,
+      "height": 8.2,
+      "radius": 1.9,
+      "buildingClearance": 31.27
+    },
+    {
+      "id": "signoria",
+      "name": "Piazza della Signoria seasonal recreation",
+      "x": 42,
+      "z": 21,
+      "height": 6.8,
+      "radius": 1.65,
+      "buildingClearance": 15.7
+    },
+    {
+      "id": "piazzale",
+      "name": "Piazzale Michelangelo",
+      "x": 827,
+      "z": 768,
+      "height": 7.5,
+      "radius": 1.75,
+      "buildingClearance": 50
+    }
+  ],
+  "spans": [
+    {
+      "name": "Via degli Speziali",
+      "a": [
+        -48,
+        -154.016
+      ],
+      "b": [
+        -48,
+        -165.236
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via degli Speziali",
+      "a": [
+        -29,
+        -154.663
+      ],
+      "b": [
+        -29,
+        -165.607
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via degli Speziali",
+      "a": [
+        -12,
+        -155.167
+      ],
+      "b": [
+        -12,
+        -166.181
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via del Corso",
+      "a": [
+        80,
+        -157.166
+      ],
+      "b": [
+        80,
+        -161.639
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via del Corso",
+      "a": [
+        103,
+        -157.405
+      ],
+      "b": [
+        103,
+        -162.006
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via del Corso",
+      "a": [
+        125,
+        -158.553
+      ],
+      "b": [
+        125,
+        -163.195
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via del Corso",
+      "a": [
+        143,
+        -159.077
+      ],
+      "b": [
+        143,
+        -163.437
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via dei Pecori",
+      "a": [
+        -177,
+        -287.005
+      ],
+      "b": [
+        -177,
+        -299.535
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via dei Pecori",
+      "a": [
+        -156,
+        -287.518
+      ],
+      "b": [
+        -156,
+        -299.092
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    },
+    {
+      "name": "Via dei Pecori",
+      "a": [
+        -125,
+        -289.05
+      ],
+      "b": [
+        -125,
+        -300.167
+      ],
+      "height": 6.35,
+      "sag": 0.62
+    }
+  ],
+  "wreaths": [
+    {
+      "x": -5.694,
+      "z": 53.279,
+      "yaw": 1.4980186866476566,
+      "height": 3.85
+    },
+    {
+      "x": -2.198,
+      "z": 12.62,
+      "yaw": 1.5276153841915492,
+      "height": 3.85
+    }
+  ],
+  "sources": [
+    "https://www.comune.firenze.it/novita/notizie/natale-2026-tutti-gli-appuntamenti",
+    "https://www.comune.firenze.it/novita/area-stampa/comunicati-stampa/firenze-illumina-il-natale-2026-la-sindaca-funaro-anche",
+    "https://www.comune.firenze.it/istruzione/vivere-il-comune/eventi/evento-culturale/tradizionale-cerimonia-di-accensione-degli-alberi-di",
+    "https://www.openstreetmap.org/copyright"
+  ],
+  "accuracy": "Optional seasonal recreation inspired by documented public plaza trees and street lighting, not survey of exact live installations."
+}

@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import city from '../content/florence.json'
 import {pointInWater} from './Landscape'
+import {planRiverLampSites,type RiverLampSite,type BankParapet} from './RiverLampSites'
+import {FestiveDecor} from './FestiveDecor'
 
 import {DEFAULT_WEATHER,type WeatherState,type WeatherKind} from './WeatherState'
 export {DEFAULT_WEATHER,WEATHER_OPTIONS,weatherClock,type WeatherState,type WeatherKind} from './WeatherState'
@@ -72,7 +74,7 @@ const skyFragment=`
   }
 `
 type LightSetup={hemi:THREE.HemisphereLight;ambient:THREE.AmbientLight;sun:THREE.DirectionalLight}
-type LampSite={x:number;z:number;yaw?:number}
+type LampSite=RiverLampSite
 type DrainSite={x:number;y:number;z:number;phase:number}
 const lit=(m:THREE.Material):m is LitMaterial=>m instanceof THREE.MeshLambertMaterial||m instanceof THREE.MeshStandardMaterial
 const rgb=(hex:string)=>{const c=new THREE.Color(hex);return `vec3(${c.r.toFixed(6)},${c.g.toFixed(6)},${c.b.toFixed(6)})`}
@@ -108,6 +110,8 @@ export class CityWeather {
   private readonly sky:THREE.Mesh<THREE.SphereGeometry,THREE.ShaderMaterial>
   private readonly tracked=new WeakSet<THREE.Material>()
   private readonly group=new THREE.Group()
+  private readonly festive=new FestiveDecor()
+  setFestiveSuppressed(ids:ReadonlySet<string>){this.festive.setSuppressed(ids)}
   private readonly rainPositions=new Float32Array(1400*6)
   private readonly snowPositions=new Float32Array(560*3)
   private readonly rain:THREE.LineSegments<THREE.BufferGeometry,THREE.LineBasicMaterial>
@@ -120,7 +124,7 @@ export class CityWeather {
   private sites:LampSite[]=[]
   private lastLampUpdate=0
   private indoor=new WeakMap<THREE.Scene,{color:THREE.Color;lights:{light:THREE.Light,intensity:number}[]}>()
-  constructor(private scene:THREE.Scene,private renderer:THREE.WebGLRenderer,private lights:LightSetup,sites:readonly LampSite[]){
+  constructor(private scene:THREE.Scene,private renderer:THREE.WebGLRenderer,private lights:LightSetup,sites:readonly BankParapet[]){
     this.group.name='City weather and atmosphere'
     const skyMat=new THREE.ShaderMaterial({
       uniforms:{skyTop:{value:new THREE.Color()},skyHorizon:this.horizon,sunDirection:this.sunDirection,sunColor:this.sunlight,cloudiness:{value:0},night:this.night},
@@ -142,26 +146,29 @@ export class CityWeather {
     const snowMap=new THREE.DataTexture(data,16,16);snowMap.needsUpdate=true
     this.snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:'#f2f7ff',size:.16,map:snowMap,transparent:true,opacity:.9,depthWrite:false,alphaTest:.05,fog:false}));this.snow.frustumCulled=false;this.snow.renderOrder=8
     for(const arr of [this.drops,this.flakes])for(let i=0;i<arr.length;i+=3){arr[i]=(Math.random()-.5)*30;arr[i+1]=(Math.random()-.5)*26;arr[i+2]=(Math.random()-.5)*30}
-    for(const site of sites)if(!this.sites.some(p=>Math.hypot(p.x-site.x,p.z-site.z)<46))this.sites.push(site)
+    this.sites=planRiverLampSites(sites)
     this.createLanterns();this.createReflections()
     this.nearestLights.forEach(l=>{l.visible=false;this.group.add(l)})
-    this.group.add(this.sky,this.rain,this.snow,this.drain,this.lanterns);this.scene.add(this.group)
+    this.group.add(this.sky,this.rain,this.snow,this.drain,this.lanterns,this.festive.group);this.scene.add(this.group)
     this.apply('map')
   }
   private createLanterns(){
     const n=this.sites.length;if(!n)return
+    this.lanterns.name='Arno lamp posts — documented parapet mounts and dry-ground bases'
     const pole=new THREE.MeshLambertMaterial({color:'#424340'}),cap=new THREE.MeshLambertMaterial({color:'#393733'})
     const row=(geometry:THREE.BufferGeometry,material:THREE.Material,y:number)=>{
       const mesh=new THREE.InstancedMesh(geometry,material,n)
-      this.sites.forEach((p,i)=>mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,y,p.z)));mesh.instanceMatrix.needsUpdate=true;this.lanterns.add(mesh)
+      this.sites.forEach((p,i)=>mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,p.baseY+y,p.z)));mesh.instanceMatrix.needsUpdate=true;this.lanterns.add(mesh)
     }
-    // Representative historic-style street lighting attached to existing river
-    // parapets; no obstruction in the road, not a measured lamp inventory.
-    row(new THREE.CylinderGeometry(.046,.075,2.35,8),pole,2.28)
-    row(new THREE.CylinderGeometry(.135,.18,.22,8),pole,1.23)
-    row(new THREE.CylinderGeometry(.18,.12,.42,4),this.lampMaterial,3.66)
-    row(new THREE.CylinderGeometry(.045,.22,.20,4),cap,3.97)
-    row(new THREE.CylinderGeometry(.19,.12,.08,4),pole,3.41)
+    // A flared cast-iron foot and anchor plate sit directly on the stone cap
+    // (historic recorded stretches) or on the dry walkway surface.
+    // All rows, the night light and glow share the same support elevation.
+    row(new THREE.CylinderGeometry(.14,.18,.06,12),pole,.03)
+    row(new THREE.CylinderGeometry(.09,.15,.23,10),pole,.145)
+    row(new THREE.CylinderGeometry(.046,.075,2.35,8),pole,1.16)
+    row(new THREE.CylinderGeometry(.18,.12,.42,4),this.lampMaterial,2.54)
+    row(new THREE.CylinderGeometry(.045,.22,.20,4),cap,2.85)
+    row(new THREE.CylinderGeometry(.19,.12,.08,4),pole,2.29)
   }
   private updateAccumulation(){
     const now=performance.now(),dt=Math.min(120,Math.max(0,(now-this.lastAccumulation)/1000));this.lastAccumulation=now
@@ -219,6 +226,7 @@ export class CityWeather {
       this.fog.color.copy(s.horizon);this.setFogRange(mode);this.scene.fog=this.fog;this.renderer.setClearColor(s.horizon)
     }
     this.rain.visible=!this.map&&this.settings.kind==='rain';this.snow.visible=!this.map&&this.settings.kind==='snow'
+    this.festive.setEnabled(!this.map&&this.settings.kind==='snow')
     this.lampMaterial.emissiveIntensity=this.night.value*1.7
     this.nearestLights.forEach(l=>{l.visible=!this.map&&s.dark>.25;l.intensity=0})
     this.lastLampUpdate=0
@@ -328,7 +336,7 @@ export class CityWeather {
       this.lastLampUpdate=.0001
       if(this.night.value>.25){
         const sites=this.sites.map(s=>({s,d:Math.hypot(s.x-p.x,s.z-p.z)})).sort((a,b)=>a.d-b.d)
-        this.nearestLights.forEach((l,i)=>{const site=sites[i];if(site&&site.d<34){l.position.set(site.s.x,3.65,site.s.z);l.intensity=22*this.night.value}else l.intensity=0})
+        this.nearestLights.forEach((l,i)=>{const site=sites[i];if(site&&site.d<34){l.position.set(site.s.x,site.s.baseY+2.54,site.s.z);l.intensity=22*this.night.value}else l.intensity=0})
       }
     }
   }

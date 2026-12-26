@@ -64,7 +64,7 @@ export const riverParapets=data.water.flatMap(r=>r.flatMap((a,i)=>{
   if(length<.15)return []
   const [xmin,ymin,xmax,ymax]=cityData.bounds
   if([xmin,xmax].some(edge=>Math.abs(a[0]-edge)<1.8&&Math.abs(b[0]-edge)<1.8)||[ymin,ymax].some(edge=>Math.abs(a[1]-edge)<1.8&&Math.abs(b[1]-edge)<1.8))return []
-  const count=Math.max(1,Math.ceil(length/3.2)); const result:{x:number,z:number,length:number,yaw:number,baluster:boolean}[]=[]
+  const count=Math.max(1,Math.ceil(length/3.2)); const result:{x:number,z:number,length:number,yaw:number,baluster:boolean,street:string}[]=[]
   for(let j=0;j<count;j++){
     const u=(j+.5)/count,x=a[0]+dx*u,y=a[1]+dy*u
     if(decks.some(o=>contains(x,y,o)||o.r.some((p,k)=>segmentDist(x,y,p,o.r[(k+1)%o.r.length])<2.0)))continue
@@ -77,7 +77,7 @@ export const riverParapets=data.water.flatMap(r=>r.flatMap((a,i)=>{
     }
     if(!nearest)continue
     const nx=-dy/length,ny=dx/length,side=pointInWater(x+nx*.5,-(y+ny*.5))?-1:1
-    result.push({x:x+nx*.18*side,z:-(y+ny*.18*side),length:length/count+.055,yaw:Math.atan2(dy,dx),baluster:/Anna Maria Luisa/i.test(nearest)})
+    result.push({x:x+nx*.18*side,z:-(y+ny*.18*side),length:length/count+.055,yaw:Math.atan2(dy,dx),baluster:/Anna Maria Luisa/i.test(nearest),street:nearest})
   }
   return result
 }))

@@ -30,6 +30,7 @@ import {hillBuildings,piazzaleBarriers,nearPiazzaleBarrier} from './HillDistrict
 import {gardenBarrierSegments,nearGardenBarrier} from './GardenBarriers'
 import {FlightCamera,FLIGHT_KEYS} from './Flight'
 import {CityWeather,type WeatherState} from './Weather'
+import {festiveTrees,nearFestiveTree,setFestiveTreeActivity,festiveFlightHeight} from './FestiveDecor'
 import {outdoorSeating,indoorSeating,nearestUsableSeat,type SeatChoice,type SeatSpec} from './Seats'
 import {CityPeople,outdoorPeople,interiorPeople} from './CityPeople'
 import {HistoricCharacters} from './HistoricCharacters'
@@ -67,7 +68,7 @@ for(const poly of collisionPolygons)for(let i=Math.floor((poly.minX-1)/32);i<=Ma
 }
 const nearbyFootprints=(x:number,y:number)=>collisionGrid.get(Math.floor(x/32)+':'+Math.floor(y/32))??[]
 function flightSurface(x:number,z:number){
-  let h=plazaHeight(x,z)
+  let h=Math.max(plazaHeight(x,z),festiveFlightHeight(x,z))
   if(stationInsideBuilding(x,z))h=Math.max(h,12.8)
   for(const p of nearbyFootprints(x,-z))if(inRing(x,-z,p.rings[0])&&!p.rings.slice(1).some(r=>inRing(x,-z,r)))h=Math.max(h,p.height+2.5)
   return h
@@ -83,7 +84,7 @@ function inRing(x:number,y:number,ring:number[][]){
 }
 export function isWalkable(x:number,z:number,margin=clearance){
   const y=-z, [minX,minY,maxX,maxY]=city.bounds
-  if(!isDryLand(x,z)||nearRiverParapet(x,z,margin)||stationRailRestricted(x,z,margin))return false
+  if(!isDryLand(x,z)||nearRiverParapet(x,z,margin)||stationRailRestricted(x,z,margin)||nearFestiveTree(x,z,margin))return false
   if(Math.hypot(x-61.25,z-52.1)<5.3+margin)return false
   if(nearSignoriaStall(x,z,margin)||nearArnoGardenBarrier(x,z,margin)||nearPiazzaleBarrier(x,z,margin)||nearGardenBarrier(x,z,margin))return false
   if(x<minX+1||x>maxX-1||y<minY+1||y>maxY-1)return false
@@ -173,7 +174,25 @@ export class WalkWorld {
   private mobileTextureResizes=new WeakMap<object,HTMLCanvasElement>()
   private scene=new THREE.Scene()
   private weather?:CityWeather
-  setWeather(state:WeatherState){this.weather?.setState(state,this.mode);if(this.insideScene&&this.insidePlace)this.weather?.applyInterior(this.insideScene,this.insidePlace.id==='uffizi'||!!this.insidePlace.tower);this.dirty=true}
+  private festiveColliders:RAPIER.Collider[]=[]
+  private festiveSnow=false
+  private updateFestiveCollision(snow:boolean){
+    if(!this.world||!this.body||snow===this.festiveSnow)return
+    this.festiveSnow=snow
+    for(const c of this.festiveColliders)this.world.removeCollider(c,true)
+    this.festiveColliders=[]
+    const active=new Set<string>(),suppressed=new Set<string>(),p=this.body.translation()
+    if(snow)for(const t of festiveTrees){
+      // If the player occupies a temporary tree site, omit that specific tree
+      // for this snowfall rather than trapping or teleporting the player.
+      if(Math.hypot(t.x-p.x,t.z-p.z)<t.radius+.95){suppressed.add(t.id);continue}
+      active.add(t.id)
+      this.festiveColliders.push(this.world.createCollider(RAPIER.ColliderDesc.cylinder(1.25,t.radius).setTranslation(t.x,groundHeight(t.x,t.z)+1.25,t.z)))
+    }
+    setFestiveTreeActivity(active);this.weather?.setFestiveSuppressed(suppressed)
+    this.world.step()
+  }
+  setWeather(state:WeatherState){this.updateFestiveCollision(state.kind==='snow');this.weather?.setState(state,this.mode);if(this.insideScene&&this.insidePlace)this.weather?.applyInterior(this.insideScene,this.insidePlace.id==='uffizi'||!!this.insidePlace.tower);this.dirty=true}
   private walkCamera=new THREE.PerspectiveCamera(65,1,.35,900)
   private flight=new FlightCamera(city.bounds,flightSurface)
   private flightKeys=new Set<string>()
@@ -1408,7 +1427,7 @@ export class WalkWorld {
     if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.renderer.domElement.dataset.observedFps=String(Math.round(1000/Math.max(elapsed,1)));this.reportResourceStats();this.timer=now}
   }
   dispose(){
-    this.vasariView?.dispose();this.autoRoute=null;this.mapTouch.dispose();this.disposed=true;this.mobileRequest?.abort();cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
+    setFestiveTreeActivity(new Set());this.vasariView?.dispose();this.autoRoute=null;this.mapTouch.dispose();this.disposed=true;this.mobileRequest?.abort();cancelAnimationFrame(this.frame);this.resizeObserver.disconnect()
     window.removeEventListener('keydown',this.keydown);window.removeEventListener('keyup',this.keyup);window.removeEventListener('blur',this.clearKeys);document.removeEventListener('visibilitychange',this.onVisibility)
     const c=this.renderer.domElement;c.removeEventListener('pointerdown',this.pointerDown);c.removeEventListener('pointermove',this.pointerMove);c.removeEventListener('pointerup',this.pointerUp);c.removeEventListener('pointercancel',this.pointerUp);c.removeEventListener('wheel',this.wheel);c.removeEventListener('webglcontextlost',this.contextLost)
     if(this.mobileResources)this.releaseMobileExterior()

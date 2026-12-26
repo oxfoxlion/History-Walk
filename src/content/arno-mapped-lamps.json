@@ -1,0 +1,56 @@
+{
+  "attribution": "OpenStreetMap contributors / ODbL",
+  "url": "https://www.openstreetmap.org/copyright",
+  "note": "Existing local OSM files; subset within 10 m of river and not bridges. True mounting height not encoded and inferred from geometric/photo support.",
+  "sites": [
+    {
+      "id": "12882244766",
+      "x": -735.239,
+      "z": -131.693,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882318761",
+      "x": -716.74,
+      "z": -121.391,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882319713",
+      "x": -698.699,
+      "z": -111.344,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882251656",
+      "x": -680.176,
+      "z": -101.02,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882303251",
+      "x": -658.25,
+      "z": -88.811,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882319805",
+      "x": -644.617,
+      "z": -81.222,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    },
+    {
+      "id": "12882295927",
+      "x": -630.878,
+      "z": -73.559,
+      "street": "Lungarno Amerigo Vespucci",
+      "mountTag": "straight_mast"
+    }
+  ]
+}
