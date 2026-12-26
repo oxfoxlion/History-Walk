@@ -1,0 +1,6 @@
+{
+  "generator": "history-walk-ci-deploy/v1",
+  "repository": "oxfoxlion/History-Walk",
+  "source_commit": "2d490426c33fe75a0c3b27c9bccc94198bcb21f6",
+  "source_ref": "refs/heads/main"
+}
