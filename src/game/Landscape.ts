@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {RoadSurfaceLayer} from './RoadSurface'
+import {TramService} from './TramService'
 import {addGrazieBridge} from './GrazieBridge'
 import {addArnoGardens} from './ArnoGardens'
 import {addVasariExterior} from './VasariExterior'
@@ -128,11 +129,8 @@ export class CityLandscape{
   private roadSurfaces?:RoadSurfaceLayer
   private vasariMap?:THREE.Group
   private tram=new THREE.Group()
-  private tramCars:THREE.Group[]=[]
-  private tramPath:THREE.Vector3[]=[]
-  private tramDistance=0
-  private tramLength=0
-  private tramDirection=1
+  private tramFleet:THREE.Group[]=[]
+  private tramService?:TramService
   private batches=new Map<MaterialKey,THREE.BufferGeometry[]>()
   private mats:Record<MaterialKey,THREE.MeshLambertMaterial>
   constructor(scene:THREE.Scene,paving?:THREE.Texture,lean=false){
@@ -343,35 +341,15 @@ export class CityLandscape{
       this.group.add(new THREE.LineSegments(g,m));this.resources.push(g,m)
     }
     if(!segs.length)return
-    // Join the longest contiguous chain in the clipped source network.
-    const remaining=segs.map(([a,b])=>[new THREE.Vector3(a[0],.2,-a[1]),new THREE.Vector3(b[0],.2,-b[1])])
-    let longest:THREE.Vector3[]=[]
-    while(remaining.length){
-      const chain=remaining.shift()!
-      let changed=true
-      while(changed){
-        changed=false
-        for(let i=0;i<remaining.length;i++){
-          const [a,b]=remaining[i],first=chain[0],last=chain[chain.length-1]
-          if(last.distanceTo(a)<.1)chain.push(b)
-          else if(last.distanceTo(b)<.1)chain.push(a)
-          else if(first.distanceTo(a)<.1)chain.unshift(b)
-          else if(first.distanceTo(b)<.1)chain.unshift(a)
-          else continue
-          remaining.splice(i,1);changed=true;break
-        }
-      }
-      const d=chain.slice(1).reduce((s,p,i)=>s+p.distanceTo(chain[i]),0)
-      const old=longest.slice(1).reduce((s,p,i)=>s+p.distanceTo(longest[i]),0)
-      if(d>old)longest=chain
-    }
-    this.tramPath=longest;this.tramLength=longest.slice(1).reduce((s,p,i)=>s+p.distanceTo(longest[i]),0)
-    if(this.tramLength<18)return
-    // Official Sirio dimensions: 32.03 m, 2.4 m, 5 articulated modules.
-    const lengths=[6.15,6.15,6.15,6.15,6.15],pitch=6.38
+    // The original greedy longest-chain service never reached Alamanni and
+    // joined incompatible lines at a 164-degree switch. Use source line labels
+    // and separate active paths; this is a visual local simulation, not real dispatch.
+    this.tramService=new TramService()
+    const templates:THREE.Group[]=[]
     for(let index=0;index<5;index++){
-      const car=new THREE.Group(),L=lengths[index],end=index===0||index===4
-      const block=(key:MaterialKey,x:number,y:number,z:number,w:number,h:number,d:number)=>{const g=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(g,this.mats[key]);m.position.set(x,y,z);car.add(m);this.resources.push(g)}
+      const car=new THREE.Group(),L=6.15,end=index===0||index===4,parts=new Map<MaterialKey,THREE.BufferGeometry[]>()
+      const push=(key:MaterialKey,g:THREE.BufferGeometry)=>{const list=parts.get(key)??[];list.push(g);parts.set(key,list)}
+      const block=(key:MaterialKey,x:number,y:number,z:number,w:number,h:number,d:number)=>push(key,new THREE.BoxGeometry(w,h,d).translate(x,y,z))
       block('tramSilver',0,1.79,0,L,2.65,2.39);block('dark',0,.48,0,L,.32,2.31);block('tramRed',0,.81,0,L,.42,2.42);block('tramSilver',0,3.18,0,L,.23,2.30)
       for(const side of [-1,1]){
         block('glass',0,2.0,side*1.204,L-.55,1.33,.065)
@@ -381,18 +359,23 @@ export class CityLandscape{
           block('dark',xx+.88,1.44,side*1.26,.04,2.1,.05)
         }
         block('metal',0,2.84,side*1.22,L,.12,.06)
+        for(const axle of [-1.65,1.65])push('dark',new THREE.CylinderGeometry(.245,.245,.16,10).rotateX(Math.PI/2).translate(axle,.26,side*.80))
       }
       block('metal',0,3.38,0,1.6,.34,1.68)
       if(end){const sign=index===0?-1:1;block('tramRed',sign*3.0,1.13,0,.24,1.55,2.38);block('glass',sign*3.09,2.25,0,.055,1.4,2.16);for(const side of [-1,1])block('white',sign*3.135,1.16,side*.72,.08,.17,.34)}
       if(index<4)block('dark',L/2+.07,1.8,0,.25,2.65,2.25)
-      this.tram.add(car);this.tramCars.push(car)
+      // Batched once per module/material; the three vehicles share each geometry
+      // and material. Far modules can be culled separately, including on mobile.
+      for(const [key,list] of parts){const g=mergeGeometries(list);list.forEach(p=>p.dispose());if(g){this.resources.push(g);car.add(new THREE.Mesh(g,this.mats[key]))}}
+      templates.push(car)
+    }
+    this.tram.name='Simulated municipal tram fleet'
+    for(const route of this.tramService.report()){
+      const vehicle=new THREE.Group();vehicle.name='Tram '+route.id;vehicle.userData.service=route.id
+      for(const car of templates)vehicle.add(car.clone(true))
+      this.tram.add(vehicle);this.tramFleet.push(vehicle)
     }
     this.group.add(this.tram)
-    const station=life.tram.stops.find(s=>/ALAMANNI/i.test(s.properties.nome_ferma))
-    if(station){let nearest=Infinity,dist=0;for(let i=1;i<this.tramPath.length;i++){
-      const a=this.tramPath[i-1],b=this.tramPath[i],d=a.distanceTo(b),v=new THREE.Vector3(station.x,.2,-station.y).sub(a),delta=b.clone().sub(a),t=THREE.MathUtils.clamp(v.dot(delta)/Math.max(delta.lengthSq(),.001),0,1),dd=v.sub(delta.multiplyScalar(t)).length()
-      if(dd<nearest){nearest=dd;this.tramDistance=dist+d*t}dist+=d
-    }}
     // Stop shelters at municipal stop locations, offset to one side of the rail.
     for(const stop of life.tram.stops){
       let nearest=Infinity,angle=0
@@ -406,22 +389,13 @@ export class CityLandscape{
     }
     this.updateTram(0)
   }
-  private tramAt(s:number){
-    s=THREE.MathUtils.clamp(s,0,this.tramLength)
-    for(let i=1;i<this.tramPath.length;i++){
-      const a=this.tramPath[i-1],b=this.tramPath[i],d=a.distanceTo(b)
-      if(s>d){s-=d;continue}
-      return {position:a.clone().lerp(b,s/Math.max(d,.001)),yaw:Math.atan2(-(b.z-a.z),b.x-a.x)}
-    }
-    return {position:this.tramPath.at(-1)!.clone(),yaw:0}
-  }
   private updateTram(dt:number){
-    if(!this.tram.parent||this.tramPath.length<2||this.tramLength<34)return
-    const margin=16.15
-    this.tramDistance+=dt*4.2*this.tramDirection
-    if(this.tramDistance>this.tramLength-margin){this.tramDistance=this.tramLength-margin;this.tramDirection=-1}
-    if(this.tramDistance<margin){this.tramDistance=margin;this.tramDirection=1}
-    this.tramCars.forEach((car,i)=>{const p=this.tramAt(this.tramDistance+(i-2)*6.38*this.tramDirection);car.position.copy(p.position);car.rotation.y=p.yaw+(this.tramDirection<0?Math.PI:0)})
+    if(!this.tramService||!this.tram.parent)return
+    this.tramService.advance(dt)
+    this.tramFleet.forEach((vehicle,i)=>vehicle.children.forEach((car,j)=>{
+      const p=this.tramService!.modulePose(i,j)
+      car.position.set(p.x,groundHeight(p.x,p.z)+.12,p.z);car.rotation.y=p.yaw
+    }))
   }
   mode(map:boolean){
     this.roadSurfaces?.mode(map);hillSurfaceMode(this.group,map)
@@ -429,7 +403,7 @@ export class CityLandscape{
     this.tram.visible=!map
     if(this.vasariMap)this.vasariMap.visible=map
   }
-  tick(dt:number){this.waterMap.offset.x=(this.waterMap.offset.x+dt*.008)%1;this.updateTram(dt)}
+  tick(dt:number,tramDt=dt){this.waterMap.offset.x=(this.waterMap.offset.x+dt*.008)%1;this.updateTram(tramDt)}
   dispose(){this.group.removeFromParent();this.resources.forEach(r=>r.dispose())}
 }
 

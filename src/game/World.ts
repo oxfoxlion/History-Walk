@@ -1386,7 +1386,7 @@ export class WalkWorld {
       if(this.guideArrows)this.guideArrows.visible=false
       if(this.flight.step(Math.min(elapsed/1000,.05),this.flightKeys))this.refreshTiles()
       if(now-this.lastFlightReport>200){this.lastFlightReport=now;this.reportFlight()}
-      this.landscape?.tick(Math.min(elapsed/1000,.05));this.weather?.tick(Math.min(elapsed/1000,.05),this.flight.camera,this.quality,'fly');this.outdoorCrowd?.update(Math.min(elapsed/1000,.05),this.flight.camera,undefined,this.quality==='eco',true);this.renderer.render(this.scene,this.flight.camera)
+      this.landscape?.tick(Math.min(elapsed/1000,.05),Math.min(elapsed/1000,.5));this.weather?.tick(Math.min(elapsed/1000,.05),this.flight.camera,this.quality,'fly');this.outdoorCrowd?.update(Math.min(elapsed/1000,.05),this.flight.camera,undefined,this.quality==='eco',true);this.renderer.render(this.scene,this.flight.camera)
       if(now-this.timer>500){this.onFps(Math.round(1000/Math.max(elapsed,1)));this.renderer.domElement.dataset.observedFps=String(Math.round(1000/Math.max(elapsed,1)));this.reportResourceStats();this.timer=now}
       return
     }
@@ -1394,7 +1394,7 @@ export class WalkWorld {
     let steps=0
     while(this.accumulator>=DT&&steps<3){this.move();this.accumulator-=DT;steps++}
     if(this.thirdPerson&&this.avatarAction==='walk'){const position=this.insideScene?this.insidePos:this.body.translation();this.avatar.animate(position.x,position.z,Math.min(elapsed/1000,.05))}
-    if(!this.insideScene){this.landscape?.tick(Math.min(elapsed/1000,.05));this.weather?.tick(Math.min(elapsed/1000,.05),this.walkCamera,this.quality,'walk')}
+    if(!this.insideScene){this.landscape?.tick(Math.min(elapsed/1000,.05),Math.min(elapsed/1000,.5));this.weather?.tick(Math.min(elapsed/1000,.05),this.walkCamera,this.quality,'walk')}
     if(this.guideArrows)this.guideArrows.visible=!!this.guideTarget
     this.activeHistoricCharacters()?.update(Math.min(elapsed/1000,.05),this.avatar.position,this.walkCamera)
     const activeCrowd=this.insideScene?this.indoorCrowd:this.outdoorCrowd;activeCrowd?.update(Math.min(elapsed/1000,.05),this.walkCamera,this.avatar.position,this.quality==='eco')
